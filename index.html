@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Presença ICM Santa Efigênia</title>
+<meta name="theme-color" content="#AA1414">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Presença ICM">
+<!-- ÍCONES: mantenha icon-180.png e icon-192.png na mesma pasta deste arquivo -->
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<style>
+/* Skip artifact shell — fixed styles served beside every artifact. */
+:root {
+  color-scheme: light dark;
+  --accent: #2563eb;
+  --accent-contrast: #ffffff;
+  --accent-text: color-mix(in srgb, var(--accent) 72%, #000);
+  --bg: #f8f9fb;
+  --surface: #ffffff;
+  --text: #14171f;
+  --text-muted: #5b6472;
+  --border: rgba(20, 23, 31, 0.10);
+  --radius: 10px;
+  --shadow: 0 1px 3px rgba(20, 23, 31, 0.08);
+  --space: 16px;
+  --success: #0a7a35;
+  --danger: #c0262d;
+  --warning: #8a5300;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    --accent-text: color-mix(in srgb, var(--accent) 78%, #fff);
+    --bg: #101318;
+    --surface: #181c23;
+    --text: #eef1f6;
+    --text-muted: #9aa4b2;
+    --border: rgba(238, 241, 246, 0.12);
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --success: #4ade80;
+    --danger: #f87171;
+    --warning: #fbbf24;
+  }
+}
+:root:where([data-theme="dark"]) {
+  color-scheme: dark;
+  --accent-text: color-mix(in srgb, var(--accent) 78%, #fff);
+  --bg: #101318;
+  --surface: #181c23;
+  --text: #eef1f6;
+  --text-muted: #9aa4b2;
+  --border: rgba(238, 241, 246, 0.12);
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --success: #4ade80;
+  --danger: #f87171;
+  --warning: #fbbf24;
+}
+:root:where([data-theme="light"]) { color-scheme: light; }
+:root {
+  --background: var(--bg);
+  --foreground: var(--text);
+  --card: var(--surface);
+  --card-foreground: var(--text);
+  --primary: var(--accent);
+  --primary-foreground: var(--accent-contrast);
+  --secondary: color-mix(in srgb, var(--text) 7%, var(--surface));
+  --muted: color-mix(in srgb, var(--text) 5%, var(--surface));
+  --muted-foreground: var(--text-muted);
+  --input: var(--border);
+  --ring: var(--accent);
+}
+*, ::before, ::after, ::backdrop { margin: 0; padding: 0; border: 0 solid; }
+[hidden]:where(:not([hidden="until-found"])) { display: none !important; }
+.hidden { display: none !important; }
+h1, h2, h3, h4, h5, h6 { font-size: inherit; font-weight: inherit; }
+a { color: inherit; text-decoration: inherit; }
+b, strong { font-weight: bolder; }
+ol, ul, menu { list-style: none; }
+svg, video, canvas, iframe { display: block; vertical-align: middle; }
+button, input, select, textarea { color: inherit; background-color: transparent; border-radius: 0; }
+table { border-collapse: collapse; }
+hr { height: 0; color: inherit; border-top-width: 1px; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; display: block; }
+button, input, select, textarea { font: inherit; }
+</style>
+<style>
+:root {
+--accent: #AA1414;
+--accent-text: #AA1414;
+--accent-contrast: #ffffff;
+--font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+font-family: var(--font-ui);
+background: #f6f3f3;
+color: #1f1a1a;
+margin: 0;
+-webkit-text-size-adjust: 100%;
+touch-action: manipulation;
+}
+body { min-height: 100vh; min-height: -webkit-fill-available; }
+input, select, textarea, button { font-family: inherit; font-size: 16px; }
+.app { max-width: 560px; margin: 0 auto; min-height: 100vh; background: #f6f3f3; position: relative; }
+.screen { display: none; min-height: 100vh; }
+.screen.active { display: block; }
+.topbar {
+position: sticky; top: 0; z-index: 30;
+background: #AA1414; color: #fff;
+padding: calc(env(safe-area-inset-top) + 12px) 16px 12px;
+display: flex; align-items: center; gap: 10px;
+box-shadow: 0 2px 8px rgba(170,20,20,.25);
+}
+.topbar h1 { font-size: 17px; font-weight: 700; margin: 0; flex: 1; line-height: 1.25; }
+.topbar .sub { font-size: 12px; opacity: .9; margin: 2px 0 0; }
+.icon-btn {
+background: transparent; border: 0; color: #fff; width: 40px; height: 40px;
+border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.icon-btn:focus-visible, .btn-red:focus-visible, .btn-ghost:focus-visible, .chip:focus-visible, .tab:focus-visible, .row-item:focus-visible {
+outline: 3px solid #f7b3b3; outline-offset: 2px;
+}
+.topbar-action {
+background: rgba(255,255,255,.18); color: #fff; border: 0; border-radius: 999px;
+padding: 8px 14px; font-weight: 600; font-size: 14px; cursor: pointer;
+}
+.content { padding: 16px; padding-bottom: calc(env(safe-area-inset-bottom) + 24px); }
+.card {
+background: #fff; border: 1px solid #ebe3e3; border-radius: 14px;
+padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.03);
+display: block;
+}
+.card-title { font-size: 16px; font-weight: 700; margin: 0; }
+.card-sub { font-size: 13px; color: #6b6262; margin: 4px 0 12px; }
+.eyebrow {
+display: inline-block; background: #fbe9e9; color: #AA1414; font-size: 12px;
+font-weight: 600; padding: 4px 10px; border-radius: 999px; margin-bottom: 8px;
+}
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.field label { font-size: 13px; font-weight: 600; color: #3b3434; }
+.helper { font-size: 12px; color: #7a7272; margin: 0; }
+.input, .select, .textarea {
+width: 100%; border: 1px solid #d8cfcf; border-radius: 10px; padding: 11px 12px;
+background: #fff; color: #1f1a1a; min-height: 44px;
+}
+.textarea { min-height: 84px; resize: vertical; }
+.input:focus, .select:focus, .textarea:focus { outline: 2px solid #f0a0a0; border-color: #AA1414; }
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.btn-red {
+width: 100%; background: #AA1414; color: #fff; border: 0; border-radius: 12px;
+padding: 13px 16px; font-weight: 700; cursor: pointer; min-height: 48px;
+}
+.btn-red:active { transform: scale(.98); }
+.btn-red.small { width: auto; padding: 7px 12px; font-size: 13px; min-height: 34px; border-radius: 9px; }
+.btn-ghost {
+background: #fff; color: #AA1414; border: 1.5px solid #AA1414; border-radius: 12px;
+padding: 12px 16px; font-weight: 600; cursor: pointer; min-height: 46px; width: 100%;
+}
+.btn-ghost.small { width: auto; padding: 6px 12px; font-size: 13px; min-height: 34px; border-radius: 9px; }
+.btn-grey { background: #fff; color: #3b3434; border: 1px solid #d8cfcf; }
+.btn-row { display: flex; gap: 8px; }
+.btn-row > * { flex: 1; }
+.badge-open { background: #AA1414; color: #fff; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; }
+.badge-closed { background: #e7e2e2; color: #4a4444; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; }
+.pill { background: #fbe9e9; color: #8e1010; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
+.pill-muted { background: #efeaea; color: #4a4444; font-size: 12px; padding: 3px 10px; border-radius: 999px; }
+.event-item {
+width: 100%; text-align: left; background: #fff; border: 1px solid #ebe3e3; border-radius: 12px;
+padding: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+cursor: pointer; color: #1f1a1a;
+}
+.event-item:active { background: #faf5f5; }
+.event-name { font-weight: 600; font-size: 15px; }
+.event-meta { font-size: 12px; color: #6b6262; margin-top: 2px; }
+.filters {
+position: sticky; top: calc(env(safe-area-inset-top) + 64px); z-index: 20;
+background: #fff; border-bottom: 1px solid #ebe3e3; padding: 10px 16px 8px;
+}
+.filters .input, .filters .select { min-height: 40px; padding: 8px 10px; font-size: 16px; }
+.filter-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 8px; }
+.alpha-strip { display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; padding: 8px 12px 2px; margin: 0 -16px; scrollbar-width: none; touch-action: pan-x; overscroll-behavior-x: contain; }
+.alpha-strip::-webkit-scrollbar { display: none; }
+.chip {
+flex: 0 0 auto; flex-shrink: 0; min-width: 34px; height: 30px; border-radius: 999px; border: 1px solid #d8cfcf;
+background: #fff; color: #3b3434; font-size: 13px; font-weight: 600; padding: 0 10px; cursor: pointer;
+}
+.chip.active { background: #AA1414; border-color: #AA1414; color: #fff; }
+.person-list { padding: 8px 16px calc(env(safe-area-inset-bottom) + 120px); }
+.row-item {
+width: 100%; display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid #ebe3e3;
+border-radius: 12px; padding: 12px; margin-bottom: 8px; cursor: pointer; text-align: left; color: #1f1a1a;
+}
+.row-item.checked { background: #fdf0f0; border: 1px solid #f3b8b8; box-shadow: inset 0 0 0 1px #f3b8b8; }
+.checkbox {
+width: 24px; height: 24px; border: 2px solid #b9adad; border-radius: 6px; flex: 0 0 24px;
+display: inline-flex; align-items: center; justify-content: center; background: #fff; color: #fff; font-weight: 700; font-size: 15px;
+}
+.row-item.checked .checkbox { background: #AA1414; border-color: #AA1414; }
+.person-name { font-weight: 700; font-size: 15px; }
+.person-meta { font-size: 12px; color: #6b6262; margin-top: 3px; }
+.footer-bar {
+position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 560px;
+background: #fff; border-top: 1px solid #ebe3e3; padding: 10px 16px calc(env(safe-area-inset-bottom) + 10px);
+display: flex; gap: 10px; z-index: 25;
+}
+.footer-bar .btn-ghost { width: 40%; }
+.footer-bar .btn-red { flex: 1; width: auto; }
+.kpi-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.kpi-grid.two { grid-template-columns: 1fr 1fr; }
+.kpi { background: #fff; border: 1px solid #ebe3e3; border-radius: 12px; padding: 12px 10px; text-align: center; }
+.kpi-val { font-size: 26px; font-weight: 700; color: #AA1414; line-height: 1.1; }
+.kpi-label { font-size: 11px; color: #6b6262; text-transform: uppercase; letter-spacing: .04em; margin-top: 4px; font-weight: 600; }
+.kpi-cap { font-size: 11px; color: #7a7272; margin-top: 2px; }
+table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.tbl th { text-align: left; font-size: 12px; text-transform: uppercase; color: #6b6262; padding: 8px 6px; border-bottom: 1px solid #ebe3e3; }
+table.tbl td { padding: 10px 6px; border-bottom: 1px solid #f3eded; }
+table.tbl td.num, table.tbl th.num { text-align: right; }
+table.tbl tr.clickable { cursor: pointer; }
+.tabs-row { display: flex; border-bottom: 1px solid #ebe3e3; margin-bottom: 12px; background: #fff; border-radius: 12px 12px 0 0; }
+.tab { flex: 1; background: none; border: 0; padding: 12px; font-weight: 600; color: #6b6262; cursor: pointer; border-bottom: 3px solid transparent; }
+.tab.active { color: #AA1414; border-bottom-color: #AA1414; }
+.section-title { font-size: 12px; font-weight: 700; color: #6b6262; text-transform: uppercase; letter-spacing: .05em; margin: 16px 4px 8px; }
+.person-card { background: #fff; border: 1px solid #ebe3e3; border-radius: 12px; padding: 12px; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; }
+.person-card.inactive { opacity: .55; }
+.person-card .info { flex: 1; min-width: 0; }
+.person-card .btns { display: flex; flex-direction: column; gap: 6px; }
+.overlay-modal {
+position: fixed; inset: 0; background: rgba(20,12,12,.5); z-index: 60; display: none; align-items: flex-end; justify-content: center;
+}
+.overlay-modal.open { display: flex; }
+.sheet {
+background: #fff; width: 100%; max-width: 560px; border-radius: 18px 18px 0 0; padding: 18px 16px calc(env(safe-area-inset-bottom) + 16px);
+max-height: 90vh; overflow-y: auto; animation: slideUp .28s ease-out;
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.sheet-head h2 { font-size: 18px; margin: 0; }
+.center-modal { align-items: center; padding: 16px; }
+.center-modal .sheet { border-radius: 16px; animation: none; max-width: 380px; }
+.screen-loading {
+display: flex; flex-direction: column; align-items: center; justify-content: center;
+min-height: 60vh; gap: 14px; color: #6b6262; font-size: 14px;
+}
+.screen-loading .spinner { width: 40px; height: 40px; border-width: 4px; }
+.spinner-overlay {
+position: fixed; inset: 0; background: rgba(255,255,255,.85); z-index: 80; display: none;
+flex-direction: column; align-items: center; justify-content: center; gap: 14px; color: #AA1414; font-weight: 600;
+}
+.spinner-overlay.open { display: flex; }
+.spinner { width: 42px; height: 42px; border: 4px solid #f3d6d6; border-top-color: #AA1414; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.login-screen { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 24px; padding-top: calc(env(safe-area-inset-top) + 24px); padding-bottom: calc(env(safe-area-inset-bottom) + 24px); background: #fff; }
+.login-wrap { max-width: 380px; width: 100%; margin: 0 auto; text-align: center; }
+.login-title { color: #AA1414; font-size: 30px; font-weight: 800; margin: 0; }
+.login-sub { color: #4a4444; font-size: 14px; margin: 6px 0 28px; }
+.login-foot { color: #a8a0a0; font-size: 12px; text-align: center; margin-top: 24px; }
+.login-wrap .field { text-align: left; }
+.error-bar {
+position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; background: #5c0b0b; color: #fff; display: none;
+padding: 12px 16px calc(env(safe-area-inset-bottom) + 12px); font-size: 13px;
+}
+.error-bar.show { display: block; }
+.error-bar strong { display: block; font-size: 14px; margin-bottom: 2px; }
+.toast-msg {
+position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 90px);
+background: #2a2323; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 95; display: none; max-width: 90%;
+}
+.toast-msg.show { display: block; }
+.empty { text-align: center; color: #7a7272; font-size: 14px; padding: 24px 8px; }
+.hero { background: linear-gradient(135deg, #fbe9e9, #fff); border: 1px solid #f0d4d4; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+.hero-label { font-size: 12px; text-transform: uppercase; color: #6b6262; font-weight: 600; letter-spacing: .05em; }
+.hero-value { font-size: 36px; font-weight: 800; color: #AA1414; margin: 4px 0; }
+.faint { opacity: .9; }
+.screen-pad { padding-bottom: calc(env(safe-area-inset-bottom) + 24px); }
+/* iOS: neutraliza a caixa nativa dos seletores de data e mês */
+input[type="date"], input[type="month"] {
+-webkit-appearance: none;
+appearance: none;
+box-sizing: border-box;
+width: 100%;
+max-width: 100%;
+min-width: 0;
+min-height: 46px;
+margin: 0;
+padding: 11px 12px;
+font-size: 16px;
+line-height: 1.25;
+text-align: left;
+background-color: #fff;
+color: #1f1a1a;
+border: 1px solid #d8cfcf;
+border-radius: 10px;
+}
+input[type="date"]::-webkit-date-and-time-value,
+input[type="month"]::-webkit-date-and-time-value { text-align: left; }
+input[type="date"]::-webkit-datetime-edit,
+input[type="month"]::-webkit-datetime-edit { padding: 0; }
+input[type="date"]:focus, input[type="month"]:focus { outline: 2px solid #f0a0a0; border-color: #AA1414; }
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- TELA 1: IDENTIFICAÇÃO -->
+<section class="screen" id="scr-login" aria-label="Identificação">
+<div class="login-screen">
+<div class="login-wrap">
+<span class="eyebrow">Controle de frequência</span>
+<h1 class="login-title">Presença ICM</h1>
+<p class="login-sub">Igreja Cristã Maranata — Santa Efigênia</p>
+<form id="formLogin" novalidate>
+<div class="field">
+<label for="inpOperador">Quem está usando?</label>
+<input class="input" id="inpOperador" type="text" placeholder="Seu nome" autocomplete="name" required>
+<p class="helper">O nome fica salvo neste aparelho para a próxima abertura.</p>
+</div>
+<button class="btn-red" type="submit" id="btnEntrar">Entrar</button>
+</form>
+</div>
+<p class="login-foot">Conectado à planilha</p>
+</div>
+</section>
+
+<!-- TELA 2: EVENTOS DO DIA -->
+<section class="screen" id="scr-eventos" aria-label="Eventos do dia">
+<header class="topbar">
+<button class="icon-btn" data-back="login" aria-label="Voltar" style="visibility:hidden">&larr;</button>
+<div style="flex:1">
+<h1>Eventos do dia</h1>
+<p class="sub" id="eventosOperador">Operador</p>
+</div>
+<button class="topbar-action" id="btnRelatorios">Relatórios</button>
+</header>
+<div class="content" id="conteudoEventos">
+<div class="screen-loading" id="eventosLoading" role="status" aria-live="polite">
+<div class="spinner"></div>
+<div>Carregando eventos...</div>
+</div>
+<div id="eventosConteudo" hidden>
+<div class="card">
+<input class="input" type="date" id="inpData" aria-label="Data dos eventos">
+<p class="helper" id="dataSemana" style="margin:8px 0 0; color:#7a7272">—</p>
+</div>
+<div class="card">
+<h2 class="card-title">Abrir evento</h2>
+<p class="card-sub">Crie um novo evento para a data selecionada.</p>
+<div class="field">
+<label for="selTipo">Tipo de evento</label>
+<select class="select" id="selTipo">
+<option value="Culto">Culto</option>
+<option value="EBD">EBD</option>
+<option value="Culto Especial">Culto Especial</option>
+</select>
+</div>
+<div class="field" id="campoSubtipo" hidden>
+<label for="inpSubtipo">Subtipo do culto especial</label>
+<input class="input" type="text" id="inpSubtipo" placeholder="Ex.: Ceia">
+<div class="row" id="chipsSubtipo" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px">
+<button type="button" class="chip" data-subtipo="Ceia">Ceia</button>
+<button type="button" class="chip" data-subtipo="Batismo">Batismo</button>
+<button type="button" class="chip" data-subtipo="Trombetas e Festas">Trombetas e Festas</button>
+<button type="button" class="chip" data-subtipo="Consagração">Consagração</button>
+<button type="button" class="chip" data-subtipo="Vigília">Vigília</button>
+</div>
+</div>
+<button class="btn-red" id="btnAbrirEvento">Abrir evento</button>
+</div>
+<div class="section-title">Eventos já abertos nesta data</div>
+<p class="helper" style="margin:0 4px 8px">Toque em um evento para abrir a lista de presença.</p>
+<div id="listaEventosDia"></div>
+<button class="btn-ghost" id="btnGerenciarPessoas" style="margin-top:8px">Gerenciar pessoas</button>
+<p style="text-align:center; margin:16px 0 0"><a href="#" id="btnTrocar" style="color:#6b6262; font-size:14px">Trocar operador</a></p>
+</div>
+<div class="empty" id="eventosErro" hidden>
+<p id="eventosErroMsg" style="margin:0 0 12px"></p>
+<button class="btn-red small" id="btnTentarNovamente" type="button">Tentar novamente</button>
+</div>
+</div>
+</section>
+
+<!-- TELA 3: LISTA DE PRESENÇA -->
+<section class="screen" id="scr-presenca" aria-label="Lista de presença">
+<header class="topbar">
+<button class="icon-btn" data-back="eventos" aria-label="Voltar">&larr;</button>
+<div style="flex:1; min-width:0">
+<h1 id="presTitulo">Evento</h1>
+<p class="sub" id="presSub">—</p>
+</div>
+</header>
+<div class="filters">
+<input class="input" id="filtroBusca" type="search" placeholder="Buscar por nome">
+<div class="row-end" style="display:flex; justify-content:flex-end; margin-top:8px">
+<button class="btn-ghost small" id="btnNovoVisitante" type="button" style="color:#AA1414; border-color:#AA1414; background:#fff">+ Visitante</button>
+</div>
+<div class="filter-row">
+<select class="select" id="filtroVinculo" aria-label="Vínculo">
+<option value="todos">Todos</option>
+<option value="membro">Membros</option>
+<option value="visitante">Visitantes</option>
+</select>
+<select class="select" id="filtroGrupo" aria-label="Grupo"></select>
+<select class="select" id="filtroClasse" aria-label="Classe"></select>
+</div>
+<div class="alpha-strip" id="alphaStrip" role="group" aria-label="Filtrar por letra"></div>
+</div>
+<div class="person-list" id="listaPresenca"></div>
+<div class="footer-bar">
+<button class="btn-ghost" id="btnRelatorioEvento">Relatório</button>
+<button class="btn-red" id="btnSalvarPresenca">Salvar</button>
+</div>
+</section>
+
+<!-- TELA 4: RELATÓRIO DO EVENTO -->
+<section class="screen" id="scr-relatorio" aria-label="Relatório do evento">
+<header class="topbar">
+<button class="icon-btn" data-back="presenca" aria-label="Voltar">&larr;</button>
+<div style="flex:1; min-width:0">
+<h1 id="relTitulo">Relatório</h1>
+<p class="sub" id="relData">—</p>
+</div>
+</header>
+<div class="content">
+<div class="card">
+<p class="helper" id="relOperador" style="margin:0 0 10px">Operador: Não informado</p>
+<div class="row-2">
+<select class="select" id="relGrupo" aria-label="Grupo">
+<option value="todos">Todos os grupos</option>
+<option value="Grupo A">Grupo A</option>
+<option value="Grupo B">Grupo B</option>
+<option value="Grupo C">Grupo C</option>
+<option value="Sem grupo">Sem grupo</option>
+</select>
+<select class="select" id="relVinculo" aria-label="Vínculo">
+<option value="todos">Todos</option>
+<option value="membro">Membros</option>
+<option value="visitante">Visitantes</option>
+</select>
+</div>
+</div>
+<div class="kpi-grid">
+<div class="kpi"><div class="kpi-val" id="kPres">0</div><div class="kpi-label">Presentes</div></div>
+<div class="kpi"><div class="kpi-val" id="kAus">0</div><div class="kpi-label">Ausentes</div></div>
+<div class="kpi"><div class="kpi-val" id="kPerc">0%</div><div class="kpi-label">% Presença</div></div>
+</div>
+<div class="kpi-grid two" id="relQuebra">
+<div class="kpi"><div class="kpi-val" id="kMem">0</div><div class="kpi-label">Membros presentes</div></div>
+<div class="kpi"><div class="kpi-val" id="kVis">0</div><div class="kpi-label">Visitantes presentes</div></div>
+<div class="kpi" id="kOutrosWrap" hidden><div class="kpi-val" id="kOutros">0</div><div class="kpi-label">Outros</div></div>
+</div>
+<div class="card">
+<h2 class="card-title">Resumo por grupo</h2>
+<table class="tbl"><thead><tr><th>Grupo</th><th class="num">Pessoas</th><th class="num">Presentes</th><th class="num">Ausentes</th><th class="num">%</th></tr></thead><tbody id="tblGrupo"></tbody></table>
+</div>
+<div class="card">
+<h2 class="card-title">Classe × Vínculo</h2>
+<table class="tbl"><thead><tr><th>Classe</th><th class="num">Membros</th><th class="num">Visit.</th><th class="num">Total</th></tr></thead><tbody id="tblClasse"></tbody></table>
+</div>
+<div class="card">
+<h2 class="card-title" id="tituloPresentes">Presentes (0)</h2>
+<p class="card-sub">Pessoas registradas como presentes neste evento.</p>
+<div id="listaPresentesRel"></div>
+</div>
+<div class="card">
+<h2 class="card-title" id="tituloAusentes">Ausentes (0)</h2>
+<p class="card-sub">Pessoas ativas que não foram marcadas como presentes.</p>
+<div id="listaAusentesRel"></div>
+</div>
+</div>
+</section>
+
+<!-- TELA 5: RELATÓRIO MENSAL -->
+<section class="screen" id="scr-mensal" aria-label="Relatório mensal">
+<header class="topbar">
+<button class="icon-btn" data-back="eventos" aria-label="Voltar">&larr;</button>
+<div style="flex:1">
+<h1>Relatório mensal</h1>
+<p class="sub">Frequência consolidada do mês</p>
+</div>
+</header>
+<div class="content">
+<div class="card">
+<input class="input" type="month" id="inpMes" aria-label="Mês de referência">
+<div class="row-2" style="margin-top:10px">
+<select class="select" id="mGrupo" aria-label="Grupo">
+<option value="todos">Todos os grupos</option>
+<option value="Grupo A">Grupo A</option>
+<option value="Grupo B">Grupo B</option>
+<option value="Grupo C">Grupo C</option>
+<option value="Sem grupo">Sem grupo</option>
+</select>
+<select class="select" id="mVinculo" aria-label="Vínculo">
+<option value="todos">Todos</option>
+<option value="membro">Membros</option>
+<option value="visitante">Visitantes</option>
+</select>
+</div>
+</div>
+<div class="kpi-grid">
+<div class="kpi"><div class="kpi-val" id="mEventos">0</div><div class="kpi-label">Eventos</div></div>
+<div class="kpi"><div class="kpi-val" id="mPresencas">0</div><div class="kpi-label">Presenças</div></div>
+<div class="kpi"><div class="kpi-val" id="mMedia">0.0</div><div class="kpi-label">Média/evento</div></div>
+<div class="kpi"><div class="kpi-val" id="mPerc">0%</div><div class="kpi-label">% médio</div></div>
+</div>
+<div class="kpi-grid two" id="mQuebra">
+<div class="kpi"><div class="kpi-val" id="mMem">0</div><div class="kpi-label">Membros</div></div>
+<div class="kpi"><div class="kpi-val" id="mVis">0</div><div class="kpi-label">Visitantes</div></div>
+</div>
+<div class="card">
+<h2 class="card-title">Frequência por pessoa</h2>
+<table class="tbl"><thead><tr><th>Nome</th><th>Vínculo</th><th class="num">Pres.</th><th class="num">Faltas</th><th class="num">%</th></tr></thead><tbody id="tblFreq"></tbody></table>
+</div>
+<div class="card">
+<h2 class="card-title">Resumo por grupo</h2>
+<table class="tbl"><thead><tr><th>Grupo</th><th class="num">Pessoas</th><th class="num">Pres.</th><th class="num">Faltas</th><th class="num">%</th></tr></thead><tbody id="tblGrupoMes"></tbody></table>
+</div>
+<div class="card">
+<h2 class="card-title">Eventos do mês</h2>
+<div id="listaEventosMes"></div>
+</div>
+</div>
+</section>
+
+<!-- TELA 6: PESSOAS -->
+<section class="screen" id="scr-pessoas" aria-label="Pessoas">
+<header class="topbar">
+<button class="icon-btn" data-back="eventos" aria-label="Voltar">&larr;</button>
+<div style="flex:1">
+<h1>Pessoas</h1>
+<p class="sub">Cadastro de membros e visitantes</p>
+</div>
+</header>
+<div class="content">
+<div class="tabs-row" role="tablist">
+<button class="tab active" data-vinculo="membro" role="tab">Membros</button>
+<button class="tab" data-vinculo="visitante" role="tab">Visitantes</button>
+</div>
+<div class="btn-row" style="margin-bottom:12px">
+<input class="input" id="buscaPessoas" type="search" placeholder="Buscar por nome" style="flex:1.6">
+<button class="btn-red small" id="btnNovaPessoa" style="flex:1">+ Nova pessoa</button>
+</div>
+<div id="listaPessoas"></div>
+</div>
+</section>
+
+<!-- MODAL PESSOA -->
+<div class="overlay-modal" id="modalPessoa" role="dialog" aria-modal="true" aria-labelledby="modalPessoaTitulo">
+<div class="sheet">
+<div class="sheet-head">
+<h2 id="modalPessoaTitulo">Nova pessoa</h2>
+<button class="icon-btn" style="color:#1f1a1a" id="btnFecharPessoa" aria-label="Fechar">&times;</button>
+</div>
+<form id="formPessoa" novalidate>
+<div class="field">
+<label for="pNome">Nome</label>
+<input class="input" id="pNome" type="text" placeholder="Nome completo" required>
+<p class="helper">Campo obrigatório.</p>
+</div>
+<div class="field">
+<label for="pClasse">Classe</label>
+<select class="select" id="pClasse" required></select>
+</div>
+<div class="field">
+<label for="pGrupo">Grupo</label>
+<select class="select" id="pGrupo"></select>
+</div>
+<div id="camposVisitante" hidden>
+<div class="field">
+<label for="pTelefone">Telefone</label>
+<input class="input" id="pTelefone" type="tel" placeholder="(16) 90000-0000">
+</div>
+<div class="field">
+<label for="pConvidou">Quem convidou</label>
+<input class="input" id="pConvidou" type="text" placeholder="Nome de quem convidou">
+</div>
+<div class="field">
+<label for="pObs">Observação</label>
+<textarea class="textarea" id="pObs" placeholder="Informações úteis para o acolhimento"></textarea>
+</div>
+</div>
+<p class="helper" id="pErro" style="color:#AA1414; min-height:18px"></p>
+<div class="btn-row" style="margin-top:8px">
+<button type="button" class="btn-ghost" id="btnCancelarPessoa">Cancelar</button>
+<button type="submit" class="btn-red" id="btnSalvarPessoa">Salvar</button>
+</div>
+</form>
+</div>
+</div>
+
+<!-- MODAL CONFIRMAR INATIVAR -->
+<div class="overlay-modal center-modal" id="modalInativar" role="dialog" aria-modal="true" aria-labelledby="modalInativarTitulo">
+<div class="sheet">
+<h2 id="modalInativarTitulo" style="font-size:18px;margin:0 0 8px">Inativar pessoa</h2>
+<p class="helper" style="font-size:14px; color:#4a4444" id="inativarTexto">A pessoa sai da lista de presença, mas o histórico é mantido e pode ser reativada depois.</p>
+<div class="btn-row" style="margin-top:16px">
+<button class="btn-ghost" id="btnCancelarInativar">Cancelar</button>
+<button class="btn-red" id="btnConfirmarInativar">Inativar</button>
+</div>
+</div>
+</div>
+
+<!-- MODAL NOVO VISITANTE -->
+<div class="overlay-modal" id="modalVisitante" role="dialog" aria-modal="true" aria-labelledby="modalVisitanteTitulo">
+<div class="sheet">
+<div class="sheet-head">
+<h2 id="modalVisitanteTitulo">Novo visitante</h2>
+<button class="icon-btn" style="color:#1f1a1a" id="btnFecharVisitante" aria-label="Fechar" type="button">&times;</button>
+</div>
+<form id="formVisitante" novalidate>
+<div class="field">
+<label for="vNome">Nome</label>
+<input class="input" id="vNome" type="text" placeholder="Nome completo" required>
+</div>
+<div class="field">
+<label for="vClasse">Classe</label>
+<select class="select" id="vClasse" required></select>
+</div>
+<div class="field">
+<label for="vGrupo">Grupo</label>
+<select class="select" id="vGrupo"></select>
+</div>
+<div class="field">
+<label for="vTelefone">Telefone</label>
+<input class="input" id="vTelefone" type="tel" placeholder="(00) 00000-0000">
+</div>
+<div class="field">
+<label for="vConvidou">Quem convidou</label>
+<input class="input" id="vConvidou" type="text">
+</div>
+<div class="field">
+<label for="vExperiencia">Experiência</label>
+<textarea class="textarea" id="vExperiencia" rows="2" placeholder="Experiência do visitante na reunião"></textarea>
+</div>
+<p class="helper" id="vErro" style="color:#AA1414; min-height:18px"></p>
+<div class="btn-row" style="margin-top:8px">
+<button type="button" class="btn-ghost" id="btnCancelarVisitante">Cancelar</button>
+<button type="submit" class="btn-red" id="btnSalvarVisitante">Salvar visitante</button>
+</div>
+</form>
+</div>
+</div>
+
+<!-- OVERLAY SALVANDO -->
+<div class="spinner-overlay" id="overlaySalvando" aria-live="polite">
+<div class="spinner"></div>
+<div id="overlayTexto">Salvando...</div>
+</div>
+
+<div class="toast-msg" id="toast" role="status"></div>
+<div class="error-bar" id="errorBar" role="alert">
+<strong>Ops, algo deu errado</strong>
+<span id="errorMsg"></span>
+</div>
+
+</div>
+
+<script>
+(function () {
+// ---------- CONFIG ----------
+var URL_BASE = "https://script.google.com/macros/s/AKfycbxfevkRn1Erg1PRdW8NezraI8kIdVNxP8S6r7BRPWu3yMzseZjgNPH39ciI9-Ma1eLW/exec";
+var TOKEN = "ICM-SANTA-EFIGENIA-2026";
+var CHAVE_OPERADOR = "icm_operador_nome";
+var ICONE_URL = "./icon-192.png";
+var CLASSES = { VR: "Varão", SRA: "Senhora", JV: "Jovens", ADL: "Adolescentes", INT: "Intermediários", CRI: "Crianças", "0-3": "0-3" };
+var GRUPOS = ["Grupo A", "Grupo B", "Grupo C", "Sem grupo"];
+
+function normalizaTexto(s) {
+return String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toUpperCase();
+}
+function normGrupo(v) {
+var t = normalizaTexto(v).replace(/\s+/g, " ");
+if (!t || t === "SEM GRUPO" || t === "SEMGRUPO" || t === "SEM-GRUPO") return "SEM_GRUPO";
+var m = t.match(/^(?:GRUPO[\s-]*)?([ABC])$/);
+if (m) return m[1];
+return t;
+}
+function rotuloGrupo(c) {
+if (c === "SEM_GRUPO") return "Sem grupo";
+if (c === "A" || c === "B" || c === "C") return "Grupo " + c;
+return String(c || "Sem grupo");
+}
+function normVinculo(v) {
+var t = normalizaTexto(v);
+if (t.indexOf("MEMBRO") !== -1) return "MEMBRO";
+if (t.indexOf("VISITANTE") !== -1) return "VISITANTE";
+return "OUTRO";
+}
+
+var MOCK = {
+base: {
+membros: [
+{ id: "M001", nome: "Adriano Pereira", grupo: "Grupo A", classe: "VR", ativo: true },
+{ id: "M002", nome: "Beatriz Almeida", grupo: "Grupo B", classe: "SRA", ativo: true },
+{ id: "M003", nome: "Carlos Eduardo Souza", grupo: "Grupo A", classe: "VR", ativo: true },
+{ id: "M004", nome: "Débora Lima", grupo: "Grupo C", classe: "SRA", ativo: true },
+{ id: "M005", nome: "Éder Santana", grupo: "Grupo B", classe: "JV", ativo: true },
+{ id: "M006", nome: "Fernanda Gomes", grupo: "Grupo C", classe: "JV", ativo: true },
+{ id: "M007", nome: "Gustavo Ribeiro", grupo: "Sem grupo", classe: "INT", ativo: true },
+{ id: "M008", nome: "Helena Martins", grupo: "Grupo A", classe: "ADL", ativo: true },
+{ id: "M009", nome: "Ícaro Nogueira", grupo: "Grupo B", classe: "ADL", ativo: true },
+{ id: "M010", nome: "Juliana Castro", grupo: "Grupo C", classe: "CRI", ativo: true },
+{ id: "M011", nome: "Otávio Mendes", grupo: "Grupo A", classe: "INT", ativo: false },
+{ id: "M012", nome: "Ângela Rocha", grupo: "Grupo B", classe: "SRA", ativo: true }
+],
+visitantes: [
+{ id: "V001", nome: "Lucas Prado", classe: "JV", grupo: "Sem grupo", telefone: "(16) 99712-3344", quemConvidou: "Éder Santana", observacao: "Primeira visita", ativo: true },
+{ id: "V002", nome: "Marina Teixeira", classe: "SRA", grupo: "Grupo B", telefone: "(16) 98120-7788", quemConvidou: "Beatriz Almeida", observacao: "Interessada em EBD", ativo: true },
+{ id: "V003", nome: "Renan Araújo", classe: "ADL", grupo: "Sem grupo", telefone: "(16) 99100-5566", quemConvidou: "Helena Martins", observacao: "", ativo: true }
+]
+},
+eventos: [
+{ eventoId: "EV1", data: "", tipo: "Culto", subtipo: "", nomeExibicao: "Culto da Noite", encerrado: false }
+],
+presencas: {
+presencas: [
+{ pessoaId: "M001", tipoPessoa: "membro", status: "Presente" },
+{ pessoaId: "M004", tipoPessoa: "membro", status: "Presente" },
+{ pessoaId: "V001", tipoPessoa: "visitante", status: "Presente" }
+]
+}
+};
+
+// ---------- ESTADO ----------
+var state = {
+operador: "",
+data: hojeISO(),
+eventos: [],
+eventoAtual: null,
+base: { membros: [], visitantes: [] },
+pessoasPresenca: [],
+marcados: {},
+originais: {},
+filtros: { busca: "", vinculo: "todos", grupo: "todos", classe: "todas", letra: "todos" },
+telaAtual: "login",
+pilha: [],
+vinculoPessoas: "membro",
+pessoaEditando: null,
+pessoaInativando: null,
+mesRef: mesAtualISO(),
+relEvento: null,
+mesVinculo: "todos"
+};
+
+// ---------- UTILITÁRIOS ----------
+function hojeISO() {
+var d = new Date();
+return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+}
+function mesAtualISO() {
+var d = new Date();
+return d.getFullYear() + "-" + pad2(d.getMonth() + 1);
+}
+function pad2(n) { return (n < 10 ? "0" : "") + n; }
+function dataExtenso(iso) {
+var p = iso.split("-");
+var d = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+var dias = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
+return dias[d.getDay()] + ", " + p[2] + "/" + p[1] + "/" + p[0];
+}
+function dataBR(iso) {
+var p = iso.split("-");
+return p[2] + "/" + p[1] + "/" + p[0];
+}
+function classeNome(c) { return CLASSES[c] || c || "—"; }
+function normaliza(s) {
+return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+function pessoaAtiva(p) {
+if (!p) return false;
+var v = p.ativo;
+if (v === undefined || v === null || String(v).trim() === "") return true;
+if (v === true || v === 1) return true;
+if (v === false || v === 0) return false;
+var t = normaliza(String(v).trim());
+if (["false", "nao", "0", "inativo"].indexOf(t) !== -1) return false;
+if (["true", "sim", "1"].indexOf(t) !== -1) return true;
+return true;
+}
+function escapeHtml(s) {
+return String(s == null ? "" : s).replace(/[&<>"']/g, function (t) {
+return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[t];
+});
+}
+function toast(msg) {
+var t = document.getElementById("toast");
+t.textContent = msg;
+t.classList.add("show");
+clearTimeout(toast._t);
+toast._t = setTimeout(function () { t.classList.remove("show"); }, 2600);
+}
+function mostrarErro(msg) {
+document.getElementById("errorMsg").textContent = msg;
+document.getElementById("errorBar").classList.add("show");
+}
+window.onerror = function (message) {
+mostrarErro(String(message));
+return false;
+};
+window.addEventListener("error", function (e) { if (e && e.message) mostrarErro(e.message); });
+window.addEventListener("unhandledrejection", function (e) {
+mostrarErro(e && e.reason && e.reason.message ? e.reason.message : "Falha inesperada.");
+});
+
+// ---------- REDE ----------
+function api(acao, params) {
+var qs = "?acao=" + encodeURIComponent(acao) + "&token=" + encodeURIComponent(TOKEN);
+var p = params || {};
+Object.keys(p).forEach(function (k) {
+if (p[k] !== undefined && p[k] !== null) qs += "&" + encodeURIComponent(k) + "=" + encodeURIComponent(p[k]);
+});
+return fetch(URL_BASE + qs, { method: "GET" })
+.then(function (r) { return r.json(); })
+.then(function (j) {
+if (!j || j.ok === false) throw new Error((j && j.erro) || "Erro na comunicação com a API.");
+return j;
+});
+}
+function apiOuMock(acao, params, fallback) {
+return api(acao, params).catch(function (err) {
+console.warn("Usando dados de demonstração:", err && err.message);
+return fallback;
+});
+}
+
+// ---------- NAVEGAÇÃO ----------
+function mostrarTela(id, meta) {
+document.querySelectorAll(".screen").forEach(function (s) { s.classList.remove("active"); });
+document.getElementById("scr-" + id).classList.add("active");
+state.telaAtual = id;
+document.querySelector('meta[name="theme-color"]').setAttribute("content", "#AA1414");
+window.scrollTo(0, (meta && meta.scroll) || 0);
+}
+function irPara(id) {
+state.pilha.push({ tela: state.telaAtual, scroll: window.scrollY });
+mostrarTela(id);
+}
+function voltar(destino) {
+var ultimo = state.pilha.pop();
+if (destino) {
+state.pilha = [];
+mostrarTela(destino);
+return;
+}
+if (ultimo) mostrarTela(ultimo.tela, ultimo);
+else mostrarTela("eventos");
+}
+
+// ---------- TELA 1: IDENTIFICAÇÃO ----------
+function preencherCampoOperador() {
+var campo = document.getElementById("inpOperador");
+var salvo = localStorage.getItem(CHAVE_OPERADOR) || "";
+campo.value = salvo;
+campo.focus();
+if (salvo) {
+var fim = salvo.length;
+try { campo.setSelectionRange(fim, fim); } catch (err) {}
+}
+}
+function iniciarLogin() {
+mostrarTela("login");
+preencherCampoOperador();
+document.getElementById("formLogin").addEventListener("submit", function (e) {
+e.preventDefault();
+var campo = document.getElementById("inpOperador");
+var nome = campo.value.trim();
+if (!nome) { toast("Digite seu nome para entrar."); campo.focus(); return; }
+localStorage.setItem(CHAVE_OPERADOR, nome);
+state.operador = nome;
+entrarNoApp(true);
+});
+}
+function entrarNoApp(comToast) {
+document.getElementById("eventosOperador").textContent = "Operador: " + state.operador;
+state.pilha = [];
+mostrarTela("eventos");
+if (comToast) toast("Bem-vindo, " + state.operador + "!");
+carregarBase().then(function () { carregarEventosDia(); });
+}
+
+// ---------- DADOS ----------
+function carregarBase() {
+return apiOuMock("base", {}, MOCK.base).then(function (r) {
+state.base = { membros: r.membros || [], visitantes: r.visitantes || [] };
+preencherSelectsFiltro();
+preencherSelectsPessoa();
+});
+}
+function preencherSelectsFiltro() {
+var gs = document.getElementById("filtroGrupo");
+var cs = document.getElementById("filtroClasse");
+var grupos = uniq(state.base.membros.concat(state.base.visitantes).map(function (p) { return p.grupo; }).concat(GRUPOS));
+var classes = uniq(state.base.membros.concat(state.base.visitantes).map(function (p) { return p.classe; }).concat(Object.keys(CLASSES)));
+gs.innerHTML = '<option value="todos">Todos os grupos</option>' + grupos.map(function (g) {
+return '<option value="' + escapeHtml(g) + '">' + escapeHtml(g) + '</option>';
+}).join("");
+cs.innerHTML = '<option value="todas">Todas as classes</option>' + classes.map(function (c) {
+return '<option value="' + escapeHtml(c) + '">' + escapeHtml(classeNome(c)) + '</option>';
+}).join("");
+}
+function preencherSelectsPessoa() {
+var cs = document.getElementById("pClasse");
+var gs = document.getElementById("pGrupo");
+cs.innerHTML = '<option value="">Selecione a classe</option>' + Object.keys(CLASSES).map(function (c) {
+return '<option value="' + c + '">' + escapeHtml(CLASSES[c]) + '</option>';
+}).join("");
+gs.innerHTML = GRUPOS.map(function (g) {
+return '<option value="' + escapeHtml(g) + '">' + escapeHtml(g) + '</option>';
+}).join("");
+}
+function uniq(arr) {
+var seen = {}; var out = [];
+arr.forEach(function (x) { if (x && !seen[x]) { seen[x] = true; out.push(x); } });
+return out;
+}
+function mostrarEstadoEventos(estado, msg) {
+document.getElementById("eventosLoading").hidden = estado !== "loading";
+document.getElementById("eventosConteudo").hidden = estado !== "ok";
+document.getElementById("eventosErro").hidden = estado !== "erro";
+if (estado === "erro") document.getElementById("eventosErroMsg").textContent = msg || "Falha ao carregar eventos.";
+}
+function carregarEventosDia() {
+mostrarEstadoEventos("loading");
+var fallback = { eventos: [{ eventoId: "EV" + state.data.replace(/-/g, ""), data: state.data, tipo: "Culto", subtipo: "", nomeExibicao: "Culto da Noite", encerrado: false }] };
+return api("eventos", { data: state.data }).catch(function (err) {
+console.warn("Usando dados de demonstração:", err && err.message);
+return fallback;
+}).then(function (r) {
+state.eventos = r.eventos || [];
+atualizarDataTela();
+renderEventosDia();
+mostrarEstadoEventos("ok");
+}).catch(function (err) {
+mostrarEstadoEventos("erro", err && err.message);
+});
+}
+function atualizarDataTela() {
+var extenso = dataExtenso(state.data);
+var partes = extenso.split(", ");
+document.getElementById("dataSemana").textContent = partes[0];
+document.getElementById("inpData").value = state.data;
+}
+function alterarData(e) {
+var novo = e.target.value;
+if (!novo) return;
+state.data = novo;
+atualizarDataTela();
+carregarEventosDia();
+}
+function renderRelatorioEventoFiltrado() {
+if (state.relEvento) renderRelatorioEvento(state.relEvento);
+}
+function renderEventosDia() {
+var box = document.getElementById("listaEventosDia");
+if (!state.eventos.length) {
+box.innerHTML = '<div class="empty">Nenhum evento aberto nesta data. Use o formulário acima para abrir um.</div>';
+return;
+}
+box.innerHTML = state.eventos.map(function (e) {
+var badge = e.encerrado ? '<span class="badge-closed">Encerrado</span>' : '<span class="badge-open">Aberto</span>';
+return '<button class="event-item" data-evento="' + escapeHtml(e.eventoId) + '">' +
+'<div><div class="event-name">' + escapeHtml(e.nomeExibicao) + '</div>' +
+'<div class="event-meta">' + escapeHtml(dataBR(e.data)) + ' · ' + escapeHtml(e.tipo) + '</div></div>' + badge + '</button>';
+}).join("");
+box.querySelectorAll("[data-evento]").forEach(function (b) {
+b.addEventListener("click", function () {
+var ev = state.eventos.find(function (x) { return x.eventoId === b.getAttribute("data-evento"); });
+abrirPresenca(ev);
+});
+});
+}
+
+// ---------- TELA 2 ações ----------
+function atualizarSubtipo() {
+var tipo = document.getElementById("selTipo").value;
+document.getElementById("campoSubtipo").hidden = tipo !== "Culto Especial";
+atualizarChipsSubtipo();
+}
+function atualizarChipsSubtipo() {
+var val = document.getElementById("inpSubtipo").value;
+document.querySelectorAll("#chipsSubtipo [data-subtipo]").forEach(function (c) {
+var on = c.getAttribute("data-subtipo") === val;
+c.classList.toggle("active", on);
+});
+}
+function abrirEvento() {
+var tipo = document.getElementById("selTipo").value;
+var subtipo = tipo === "Culto Especial" ? document.getElementById("inpSubtipo").value.trim() : "";
+if (tipo === "Culto Especial" && !subtipo) { toast("Informe o subtipo do culto especial."); document.getElementById("inpSubtipo").focus(); return; }
+var data = state.data;
+mostrarSalvando(true);
+apiOuMock("criarEvento", { data: data, tipo: tipo, subtipo: subtipo }, {
+eventoId: "EV" + data.replace(/-/g, "") + tipo.replace(/\s/g, ""),
+data: data, tipo: tipo, subtipo: subtipo
+}).then(function () {
+state.data = data;
+toast("Evento aberto com sucesso.");
+return carregarEventosDia();
+}).catch(function (e) { mostrarErro(e.message); })
+.then(function () { mostrarSalvando(false); });
+}
+
+// ---------- TELA 3: PRESENÇA ----------
+function abrirPresenca(evento) {
+state.eventoAtual = evento;
+irPara("presenca");
+atualizarBotaoVisitante();
+document.getElementById("presTitulo").textContent = evento.nomeExibicao;
+document.getElementById("presSub").textContent = dataBR(evento.data) + " · " + evento.tipo;
+state.filtros = { busca: "", vinculo: "todos", grupo: "todos", classe: "todas", letra: "todos" };
+document.getElementById("filtroBusca").value = "";
+document.getElementById("filtroVinculo").value = "todos";
+document.getElementById("filtroGrupo").value = "todos";
+document.getElementById("filtroClasse").value = "todas";
+renderAlfabeto();
+carregarPresencas();
+}
+function carregarPresencas() {
+var evId = state.eventoAtual.eventoId;
+var fallback = { presencas: MOCK.presencas.presencas, experiencias: [] };
+return apiOuMock("presencas", { eventoId: evId }, fallback).then(function (r) {
+state.marcados = {};
+(r.presencas || []).forEach(function (p) {
+if (p.status === "Presente") state.marcados[p.pessoaId] = true;
+});
+state.originais = JSON.parse(JSON.stringify(state.marcados));
+renderPresenca();
+});
+}
+function todasPessoas() {
+return state.base.membros.filter(pessoaAtiva).map(function (m) {
+return { id: m.id, nome: m.nome, grupo: m.grupo, classe: m.classe, tipo: "membro" };
+}).concat(state.base.visitantes.filter(pessoaAtiva).map(function (v) {
+return { id: v.id, nome: v.nome, grupo: v.grupo, classe: v.classe, tipo: "visitante" };
+}));
+}
+function filtrarPessoas() {
+var f = state.filtros;
+var q = normaliza(f.busca);
+return todasPessoas().filter(function (p) {
+if (f.vinculo !== "todos" && p.tipo !== f.vinculo) return false;
+if (f.grupo !== "todos" && normGrupo(p.grupo) !== normGrupo(f.grupo)) return false;
+if (f.classe !== "todas" && p.classe !== f.classe) return false;
+if (f.letra !== "todos" && normaliza(p.nome).charAt(0).toUpperCase() !== f.letra) return false;
+if (q && normaliza(p.nome).indexOf(q) === -1) return false;
+return true;
+}).sort(function (a, b) {
+return normaliza(a.nome).localeCompare(normaliza(b.nome), "pt-BR");
+});
+}
+function renderAlfabeto() {
+var letras = ["Todos"].concat("ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""));
+var strip = document.getElementById("alphaStrip");
+strip.innerHTML = letras.map(function (l) {
+var val = l === "Todos" ? "todos" : l;
+var ativo = state.filtros.letra === val ? " active" : "";
+return '<button class="chip' + ativo + '" data-letra="' + val + '">' + l + '</button>';
+}).join("");
+strip.querySelectorAll("[data-letra]").forEach(function (b) {
+b.addEventListener("click", function () {
+state.filtros.letra = b.getAttribute("data-letra");
+renderAlfabeto();
+renderLista();
+var ativoEl = strip.querySelector(".chip.active");
+if (ativoEl && ativoEl.scrollIntoView) ativoEl.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+});
+});
+}
+function renderPresenca() {
+renderLista();
+}
+function renderLista() {
+var box = document.getElementById("listaPresenca");
+var pessoas = filtrarPessoas();
+if (!pessoas.length) {
+box.innerHTML = '<div class="empty">Nenhuma pessoa encontrada com os filtros atuais.</div>';
+return;
+}
+box.innerHTML = pessoas.map(function (p) {
+var on = !!state.marcados[p.id];
+return '<button class="row-item' + (on ? ' checked' : '') + '" data-pessoa="' + escapeHtml(p.id) + '" aria-pressed="' + on + '">' +
+'<span class="checkbox" aria-hidden="true">' + (on ? "✓" : "") + '</span>' +
+'<span style="flex:1; min-width:0"><span class="person-name" style="display:block">' + escapeHtml(p.nome) + '</span>' +
+'<span class="person-meta" style="display:block">' + escapeHtml(classeNome(p.classe)) + ' · ' + escapeHtml(rotuloGrupo(normGrupo(p.grupo))) + ' · ' + (p.tipo === "membro" ? "Membro" : "Visitante") + '</span></span>' +
+'</button>';
+}).join("");
+box.querySelectorAll("[data-pessoa]").forEach(function (b) {
+b.addEventListener("click", function () {
+var id = b.getAttribute("data-pessoa");
+state.marcados[id] = !state.marcados[id];
+if (!state.marcados[id]) delete state.marcados[id];
+var y = window.scrollY;
+renderLista();
+window.scrollTo(0, y);
+});
+});
+}
+function atualizarFiltrosPresenca() {
+state.filtros.busca = document.getElementById("filtroBusca").value;
+state.filtros.vinculo = document.getElementById("filtroVinculo").value;
+state.filtros.grupo = document.getElementById("filtroGrupo").value;
+state.filtros.classe = document.getElementById("filtroClasse").value;
+renderLista();
+}
+function mostrarSalvando(on, texto) {
+document.getElementById("overlayTexto").textContent = texto || "Salvando...";
+document.getElementById("overlaySalvando").classList.toggle("open", !!on);
+}
+function preencherSelectsVisitante() {
+var cs = document.getElementById("vClasse");
+var gs = document.getElementById("vGrupo");
+cs.innerHTML = '<option value="">Selecione a classe</option>' + [
+["VR", "Varão"], ["SRA", "Senhora"], ["JV", "Jovens"], ["ADL", "Adolescentes"],
+["INT", "Intermediários"], ["CRI", "Crianças"], ["0-3", "0-3"]
+].map(function (c) { return '<option value="' + c[0] + '">' + c[1] + '</option>'; }).join("");
+gs.innerHTML = ["Grupo A", "Grupo B", "Grupo C", "Sem grupo"].map(function (g) {
+return '<option value="' + g + '"' + (g === "Sem grupo" ? " selected" : "") + '>' + g + '</option>';
+}).join("");
+}
+function atualizarBotaoVisitante() {
+var btn = document.getElementById("btnNovoVisitante");
+var enc = !!(state.eventoAtual && state.eventoAtual.encerrado);
+btn.disabled = enc;
+btn.style.opacity = enc ? "0.4" : "1";
+}
+function abrirModalVisitante() {
+if (state.eventoAtual && state.eventoAtual.encerrado) return;
+preencherSelectsVisitante();
+document.getElementById("vNome").value = "";
+document.getElementById("vClasse").value = "";
+document.getElementById("vGrupo").value = "Sem grupo";
+document.getElementById("vTelefone").value = "";
+document.getElementById("vConvidou").value = "";
+document.getElementById("vExperiencia").value = "";
+document.getElementById("vErro").textContent = "";
+document.getElementById("modalVisitante").classList.add("open");
+setTimeout(function () { document.getElementById("vNome").focus(); }, 50);
+}
+function fecharModalVisitante() {
+document.getElementById("modalVisitante").classList.remove("open");
+}
+function salvarVisitante(e) {
+e.preventDefault();
+var nome = document.getElementById("vNome").value.trim();
+var classe = document.getElementById("vClasse").value;
+var erro = document.getElementById("vErro");
+var btn = document.getElementById("btnSalvarVisitante");
+if (!nome) { erro.textContent = "Informe o nome do visitante."; document.getElementById("vNome").focus(); return; }
+if (!classe) { erro.textContent = "Selecione a classe."; document.getElementById("vClasse").focus(); return; }
+erro.textContent = "";
+var visitante = {
+nome: nome,
+classe: classe,
+grupo: document.getElementById("vGrupo").value,
+telefone: document.getElementById("vTelefone").value.trim(),
+quemConvidou: document.getElementById("vConvidou").value.trim(),
+experiencia: document.getElementById("vExperiencia").value.trim()
+};
+btn.disabled = true;
+btn.textContent = "Salvando...";
+var body = JSON.stringify({
+acao: "salvarVisitantes",
+token: TOKEN,
+eventoId: state.eventoAtual.eventoId,
+registradoPor: state.operador,
+visitantes: [visitante]
+});
+fetch(URL_BASE, {
+method: "POST",
+headers: { "Content-Type": "text/plain;charset=utf-8" },
+body: body
+}).then(function (r) { return r.json(); }).then(function (j) {
+if (!j || j.ok === false) throw new Error((j && j.erro) || "Erro ao salvar visitante.");
+var novoId = (j.ids && j.ids[0]) || null;
+fecharModalVisitante();
+mostrarSalvando(true, "Atualizando...");
+return Promise.all([
+api("base", {}).then(function (r) {
+state.base = { membros: r.membros || [], visitantes: r.visitantes || [] };
+preencherSelectsFiltro();
+preencherSelectsPessoa();
+}),
+api("presencas", { eventoId: state.eventoAtual.eventoId }).then(function (r) {
+state.marcados = {};
+(r.presencas || []).forEach(function (p) {
+if (p.status === "Presente") state.marcados[p.pessoaId] = true;
+});
+state.originais = JSON.parse(JSON.stringify(state.marcados));
+})
+]).then(function () {
+var alvo = novoId || (state.base.visitantes.filter(function (v) { return v.nome === nome; }).pop() || {}).id;
+if (alvo) state.marcados[alvo] = true;
+state.originais = JSON.parse(JSON.stringify(state.marcados));
+renderAlfabeto();
+renderLista();
+if (alvo) destacarLinha(alvo);
+toast("Visitante cadastrado e marcado como presente.");
+}).finally(function () { mostrarSalvando(false); });
+}).catch(function (err) {
+erro.textContent = err.message || "Falha ao salvar.";
+btn.disabled = false;
+btn.textContent = "Salvar visitante";
+});
+}
+function destacarLinha(id) {
+var el = document.querySelector('#listaPresenca [data-pessoa="' + id + '"]');
+if (!el) return;
+el.scrollIntoView({ block: "center", behavior: "smooth" });
+el.style.transition = "background .3s";
+el.style.background = "#fbd6d6";
+setTimeout(function () { el.style.background = ""; }, 2000);
+}
+function salvarPresenca() {
+var diffs = [];
+var ids = uniq(Object.keys(state.marcados).concat(Object.keys(state.originais)));
+ids.forEach(function (id) {
+var agora = !!state.marcados[id];
+var antes = !!state.originais[id];
+if (agora !== antes) diffs.push({ id: id, status: agora ? "Presente" : "Ausente" });
+});
+if (!diffs.length) { toast("Nenhuma alteração para salvar."); return; }
+var evId = state.eventoAtual.eventoId;
+var base = todasPessoas();
+var alteracoes = diffs.map(function (d) {
+var pessoa = base.find(function (p) { return p.id === d.id; }) || { tipo: "membro" };
+return {
+pessoaId: d.id,
+tipoPessoa: pessoa.tipo === "visitante" ? "Visitante" : "Membro",
+status: d.status
+};
+});
+var btn = document.getElementById("btnSalvarPresenca");
+var scrollY = window.scrollY;
+btn.disabled = true;
+btn.textContent = "Salvando...";
+mostrarSalvando(true);
+function finalizar() {
+btn.disabled = false;
+btn.textContent = "Salvar";
+mostrarSalvando(false);
+}
+function sucessoLocal() {
+state.originais = JSON.parse(JSON.stringify(state.marcados));
+renderLista();
+window.scrollTo(0, scrollY);
+mostrarFaixaSalvo();
+finalizar();
+}
+function ehAcaoDesconhecida(msg) {
+return /desconhecid|unknown/i.test(String(msg || ""));
+}
+function fallbackSerie() {
+var total = diffs.length;
+var chain = Promise.resolve();
+diffs.forEach(function (d, i) {
+chain = chain.then(function () {
+mostrarSalvando(true, "Salvando... (" + (i + 1) + " de " + total + ")");
+var item = alteracoes[i];
+return api("checkin", {
+eventoId: evId, pessoaId: d.id, tipoPessoa: item.tipoPessoa,
+status: d.status, registradoPor: state.operador
+});
+});
+});
+return chain.then(function () {
+mostrarSalvando(true, "Atualizando...");
+return carregarPresencas();
+}).then(function () {
+window.scrollTo(0, scrollY);
+finalizar();
+});
+}
+fetch(URL_BASE, {
+method: "POST",
+headers: { "Content-Type": "text/plain;charset=utf-8" },
+body: JSON.stringify({
+acao: "salvarPresencasLote",
+token: TOKEN,
+eventoId: evId,
+registradoPor: state.operador,
+alteracoes: alteracoes
+})
+}).then(function (r) { return r.json(); }).then(function (j) {
+if (!j || j.ok === false) throw new Error((j && j.erro) || "Erro ao salvar presenças.");
+sucessoLocal();
+}).catch(function (err) {
+if (ehAcaoDesconhecida(err && err.message)) {
+fallbackSerie().catch(function (e) {
+finalizar();
+mostrarModalErro(e && e.message ? e.message : "Falha ao salvar presenças.");
+});
+} else {
+finalizar();
+mostrarModalErro(err && err.message ? err.message : "Falha ao salvar presenças.");
+}
+});
+}
+function mostrarFaixaSalvo() {
+var lista = document.getElementById("listaPresenca");
+var faixa = document.createElement("div");
+faixa.textContent = "Presenças salvas";
+faixa.setAttribute("role", "status");
+faixa.style.cssText = "background:#e3f4e8;color:#1e5b2e;font-size:13px;font-weight:600;text-align:center;padding:6px 10px;border-radius:8px;margin:0 0 8px;";
+lista.parentNode.insertBefore(faixa, lista);
+setTimeout(function () { if (faixa.parentNode) faixa.parentNode.removeChild(faixa); }, 2000);
+}
+function mostrarModalErro(msg) {
+var m = document.getElementById("modalErroSalvar");
+if (!m) {
+m = document.createElement("div");
+m.id = "modalErroSalvar";
+m.className = "overlay-modal center-modal";
+m.setAttribute("role", "dialog");
+m.setAttribute("aria-modal", "true");
+m.innerHTML = '<div class="sheet"><h2 style="font-size:18px;margin:0 0 8px">Não foi possível salvar</h2>' +
+'<p class="helper" id="modalErroSalvarTexto" style="font-size:14px;color:#4a4444"></p>' +
+'<div class="btn-row" style="margin-top:16px"><button class="btn-red" id="btnFecharErroSalvar">Fechar</button></div></div>';
+document.body.appendChild(m);
+document.getElementById("btnFecharErroSalvar").addEventListener("click", function () {
+m.classList.remove("open");
+});
+}
+document.getElementById("modalErroSalvarTexto").textContent = msg;
+m.classList.add("open");
+}
+
+// ---------- TELA 4: RELATÓRIO DO EVENTO ----------
+function abrirRelatorioEvento() {
+irPara("relatorio");
+document.getElementById("relTitulo").textContent = state.eventoAtual.nomeExibicao;
+document.getElementById("relData").textContent = dataBR(state.eventoAtual.data) + " · " + state.eventoAtual.tipo;
+var evId = state.eventoAtual.eventoId;
+var fallback = montarRelatorioDiaMock();
+apiOuMock("relatorioDia", { eventoId: evId }, fallback).then(function (r) {
+state.relEvento = r;
+renderRelatorioEvento(r);
+});
+}
+function montarRelatorioDiaMock() {
+var pessoas = todasPessoas().map(function (p) {
+return { id: p.id, nome: p.nome, grupo: p.grupo, classe: p.classe, tipo: p.tipo, presente: !!state.marcados[p.id], registradoPor: state.operador, timestamp: "" };
+});
+var presentes = pessoas.filter(function (p) { return p.presente; });
+return { totalPresentes: presentes.length, totalPessoas: pessoas.length, pessoas: pessoas };
+}
+function renderRelatorioEvento(r) {
+var f = state.relFiltros || { grupo: "todos", vinculo: "todos" };
+var todas = (r.pessoas || []).filter(function (p) {
+if (f.grupo !== "todos" && normGrupo(p.grupo) !== normGrupo(f.grupo)) return false;
+if (f.vinculo !== "todos" && normVinculo(p.tipo) !== normVinculo(f.vinculo)) return false;
+return true;
+});
+var presentes = todas.filter(function (p) { return p.presente; });
+var ausentes = todas.filter(function (p) { return !p.presente; });
+var total = todas.length;
+var perc = total ? Math.round((presentes.length / total) * 100) : 0;
+var mem = presentes.filter(function (p) { return normVinculo(p.tipo) === "MEMBRO"; }).length;
+var vis = presentes.filter(function (p) { return normVinculo(p.tipo) === "VISITANTE"; }).length;
+var outros = presentes.filter(function (p) { return normVinculo(p.tipo) === "OUTRO"; }).length;
+document.getElementById("kPres").textContent = presentes.length;
+document.getElementById("kAus").textContent = ausentes.length;
+document.getElementById("kPerc").textContent = perc + "%";
+document.getElementById("kMem").textContent = mem;
+document.getElementById("kVis").textContent = vis;
+document.getElementById("relQuebra").hidden = f.vinculo !== "todos";
+var linhaOutros = document.getElementById("kOutrosWrap");
+if (linhaOutros) {
+linhaOutros.hidden = !(f.vinculo === "todos" && outros > 0);
+document.getElementById("kOutros").textContent = outros;
+}
+var grupos = uniq(todas.map(function (p) { return normGrupo(p.grupo); })).sort();
+document.getElementById("tblGrupo").innerHTML = grupos.map(function (g) {
+var sub = todas.filter(function (p) { return normGrupo(p.grupo) === g; });
+var pr = sub.filter(function (p) { return p.presente; }).length;
+var pc = sub.length ? Math.round(pr / sub.length * 100) : 0;
+return '<tr><td>' + escapeHtml(rotuloGrupo(g)) + '</td><td class="num">' + sub.length + '</td><td class="num">' + pr + '</td><td class="num">' + (sub.length - pr) + '</td><td class="num">' + pc + '%</td></tr>';
+}).join("") || '<tr><td colspan="5" class="empty">Sem pessoas no recorte.</td></tr>';
+var classes = ORDEM_CLASSES.filter(function (c) { return todas.some(function (p) { return p.classe === c; }); });
+document.getElementById("tblClasse").innerHTML = classes.map(function (c) {
+var m = presentes.filter(function (p) { return p.classe === c && normVinculo(p.tipo) === "MEMBRO"; }).length;
+var v = presentes.filter(function (p) { return p.classe === c && normVinculo(p.tipo) === "VISITANTE"; }).length;
+return '<tr><td>' + escapeHtml(classeNome(c)) + '</td><td class="num">' + m + '</td><td class="num">' + v + '</td><td class="num">' + (m + v) + '</td></tr>';
+}).join("") || '<tr><td colspan="4" class="empty">Sem pessoas no recorte.</td></tr>';
+var operadores = uniq(presentes.map(function (p) { return p.registradoPor; }).filter(Boolean));
+document.getElementById("relOperador").textContent = "Operador: " + (operadores.length ? operadores.join(", ") : "Não informado");
+document.getElementById("tituloPresentes").textContent = "Presentes (" + presentes.length + ")";
+document.getElementById("tituloAusentes").textContent = "Ausentes (" + ausentes.length + ")";
+document.getElementById("listaPresentesRel").innerHTML = listaPessoasRel(sortNome(presentes), "Nenhum presente no recorte.", true);
+document.getElementById("listaAusentesRel").innerHTML = listaPessoasRel(sortNome(ausentes), "Nenhum ausente no recorte.", false);
+}
+function sortNome(arr) {
+return arr.slice().sort(function (a, b) { return normaliza(a.nome).localeCompare(normaliza(b.nome), "pt-BR"); });
+}
+function listaPessoasRel(arr, vazio, comOperador) {
+if (!arr.length) return '<div class="empty">' + vazio + '</div>';
+return arr.map(function (p) {
+var op = comOperador && p.registradoPor ? ' · ' + escapeHtml(p.registradoPor) : "";
+return '<div class="person-card"><div class="info"><div class="person-name">' + escapeHtml(p.nome) + '</div>' +
+'<div class="person-meta">' + escapeHtml(classeNome(p.classe)) + ' · ' + escapeHtml(rotuloGrupo(normGrupo(p.grupo))) + op + '</div></div></div>';
+}).join("");
+}
+
+// ---------- TELA 5: RELATÓRIO MENSAL ----------
+var ORDEM_CLASSES = ["VR", "SRA", "JV", "ADL", "INT", "CRI", "0-3"];
+function abrirMensal() {
+state.mesRef = mesAtualISO();
+state.mesFiltros = { grupo: "todos", vinculo: "todos" };
+irPara("mensal");
+document.getElementById("inpMes").value = state.mesRef;
+document.getElementById("mGrupo").value = "todos";
+document.getElementById("mVinculo").value = "todos";
+carregarMensal();
+}
+function carregarMensal() {
+state.mesRef = document.getElementById("inpMes").value || state.mesRef;
+var fallback = montarMensalMock();
+apiOuMock("relatorioMes", { mes: state.mesRef }, fallback).then(function (r) {
+state.relMes = r;
+renderMensal(r);
+});
+}
+function renderMensalFiltrado() {
+if (state.relMes) renderMensal(state.relMes);
+}
+function montarMensalMock() {
+var pessoas = [
+{ id: "M001", nome: "Adriano Pereira", classe: "VR", grupo: "Grupo A", tipo: "membro", presencas: 3, percentual: 0.75 },
+{ id: "M002", nome: "Beatriz Almeida", classe: "SRA", grupo: "Grupo B", tipo: "membro", presencas: 4, percentual: 1 },
+{ id: "M004", nome: "Débora Lima", classe: "SRA", grupo: "Grupo C", tipo: "membro", presencas: 2, percentual: 0.5 },
+{ id: "M008", nome: "Helena Martins", classe: "ADL", grupo: "Grupo A", tipo: "membro", presencas: 1, percentual: 0.25 },
+{ id: "V001", nome: "Lucas Prado", classe: "JV", grupo: "Sem grupo", tipo: "visitante", presencas: 1, percentual: 0.25 }
+];
+return {
+totalEventos: 4,
+eventos: [
+{ eventoId: "EV-A", data: state.mesRef + "-02", tipo: "Culto", subtipo: "", nomeExibicao: "Culto da Noite" },
+{ eventoId: "EV-B", data: state.mesRef + "-09", tipo: "EBD", subtipo: "", nomeExibicao: "EBD" },
+{ eventoId: "EV-C", data: state.mesRef + "-16", tipo: "Culto", subtipo: "", nomeExibicao: "Culto da Noite" },
+{ eventoId: "EV-D", data: state.mesRef + "-23", tipo: "Culto Especial", subtipo: "Ceia", nomeExibicao: "Culto Especial · Ceia" }
+],
+pessoas: pessoas,
+porGrupo: []
+};
+}
+function renderMensal(r) {
+var eventos = r.eventos || [];
+var todas = r.pessoas || [];
+var f = state.mesFiltros || { grupo: "todos", vinculo: "todos" };
+var total = r.totalEventos != null ? r.totalEventos : eventos.length;
+var lista = todas.filter(function (p) {
+if (f.grupo !== "todos" && normGrupo(p.grupo) !== normGrupo(f.grupo)) return false;
+if (f.vinculo !== "todos" && normVinculo(p.tipo) !== normVinculo(f.vinculo)) return false;
+return true;
+});
+var pres = function (p) { return p.presencas || 0; };
+var faltas = function (p) { return Math.max(0, total - pres(p)); };
+var pctPessoa = function (p) { return total ? Math.round(pres(p) / total * 100) : 0; };
+var somaPres = lista.reduce(function (s, p) { return s + pres(p); }, 0);
+var media = total ? (somaPres / total).toFixed(1) : "0.0";
+var percMedio = (total && lista.length) ? Math.round(somaPres / (total * lista.length) * 100) : 0;
+document.getElementById("mEventos").textContent = total;
+document.getElementById("mPresencas").textContent = somaPres;
+document.getElementById("mMedia").textContent = media;
+document.getElementById("mPerc").textContent = percMedio + "%";
+document.getElementById("mQuebra").hidden = f.vinculo !== "todos";
+var mem = lista.filter(function (p) { return normVinculo(p.tipo) === "MEMBRO"; }).reduce(function (s, p) { return s + pres(p); }, 0);
+var vis = lista.filter(function (p) { return normVinculo(p.tipo) === "VISITANTE"; }).reduce(function (s, p) { return s + pres(p); }, 0);
+document.getElementById("mMem").textContent = mem;
+document.getElementById("mVis").textContent = vis;
+document.getElementById("listaEventosMes").innerHTML = eventos.length ? eventos.map(function (e) {
+return '<button class="event-item" data-evmes="' + escapeHtml(e.eventoId) + '"><div><div class="event-name">' + escapeHtml(e.nomeExibicao) + '</div>' +
+'<div class="event-meta">' + escapeHtml(dataBR(e.data)) + '</div></div><span class="pill-muted">Ver</span></button>';
+}).join("") : '<div class="empty">Nenhum evento registrado neste mês.</div>';
+document.querySelectorAll("[data-evmes]").forEach(function (b) {
+b.addEventListener("click", function () {
+var ev = eventos.find(function (x) { return x.eventoId === b.getAttribute("data-evmes"); });
+if (ev) abrirRelatorioDeEvento(ev);
+});
+});
+document.getElementById("tblFreq").innerHTML = lista.slice().sort(function (a, b) {
+return normaliza(a.nome).localeCompare(normaliza(b.nome), "pt-BR");
+}).map(function (p) {
+return '<tr><td><div style="font-weight:600">' + escapeHtml(p.nome) + '</div><div class="person-meta">' + escapeHtml(classeNome(p.classe)) + ' · ' + escapeHtml(p.grupo || "Sem grupo") + '</div></td>' +
+'<td>' + (normVinculo(p.tipo) === "MEMBRO" ? "Membro" : normVinculo(p.tipo) === "VISITANTE" ? "Visitante" : "Outro") + '</td>' +
+'<td class="num">' + pres(p) + '</td><td class="num">' + faltas(p) + '</td><td class="num">' + pctPessoa(p) + '%</td></tr>';
+}).join("") || '<tr><td colspan="5" class="empty">Sem pessoas no recorte.</td></tr>';
+var grupos = uniq(lista.map(function (p) { return normGrupo(p.grupo); })).sort();
+document.getElementById("tblGrupoMes").innerHTML = grupos.map(function (g) {
+var sub = lista.filter(function (p) { return normGrupo(p.grupo) === g; });
+var pr = sub.reduce(function (s, p) { return s + pres(p); }, 0);
+var fa = sub.reduce(function (s, p) { return s + faltas(p); }, 0);
+var pc = (total && sub.length) ? Math.round(pr / (total * sub.length) * 100) : 0;
+return '<tr><td>' + escapeHtml(rotuloGrupo(g)) + '</td><td class="num">' + sub.length + '</td><td class="num">' + pr + '</td><td class="num">' + fa + '</td><td class="num">' + pc + '%</td></tr>';
+}).join("") || '<tr><td colspan="5" class="empty">Sem pessoas no recorte.</td></tr>';
+}
+function abrirRelatorioDeEvento(ev) {
+state.eventoAtual = ev;
+state.relFiltros = { grupo: "todos", vinculo: "todos" };
+irPara("relatorio");
+document.getElementById("relTitulo").textContent = ev.nomeExibicao;
+document.getElementById("relData").textContent = dataBR(ev.data) + " · " + ev.tipo;
+document.getElementById("relGrupo").value = "todos";
+document.getElementById("relVinculo").value = "todos";
+apiOuMock("relatorioDia", { eventoId: ev.eventoId }, montarRelatorioDiaMock()).then(function (r) {
+state.relEvento = r;
+renderRelatorioEvento(r);
+});
+}
+
+// ---------- TELA 6: PESSOAS ----------
+function abrirPessoas() {
+irPara("pessoas");
+renderPessoas();
+}
+function renderPessoas() {
+var lista = state.vinculoPessoas === "membro" ? state.base.membros : state.base.visitantes;
+var busca = normaliza(document.getElementById("buscaPessoas").value);
+var filtradas = lista.filter(function (p) { return !busca || normaliza(p.nome).indexOf(busca) !== -1; })
+.sort(function (a, b) { return normaliza(a.nome).localeCompare(normaliza(b.nome), "pt-BR"); });
+var ativos = filtradas.filter(pessoaAtiva);
+var inativos = filtradas.filter(function (p) { return !pessoaAtiva(p); });
+var box = document.getElementById("listaPessoas");
+box.innerHTML =
+'<div class="section-title">Ativos (' + ativos.length + ')</div>' +
+(ativos.map(cardPessoa).join("") || '<div class="empty">Nenhuma pessoa ativa.</div>') +
+'<div class="section-title">Inativos (' + inativos.length + ')</div>' +
+(inativos.map(cardPessoa).join("") || '<div class="empty">Nenhuma pessoa inativa.</div>');
+box.querySelectorAll("[data-editar]").forEach(function (b) {
+b.addEventListener("click", function () {
+var p = lista.find(function (x) { return x.id === b.getAttribute("data-editar"); });
+abrirModalPessoa(p);
+});
+});
+box.querySelectorAll("[data-inativar]").forEach(function (b) {
+b.addEventListener("click", function () {
+var p = lista.find(function (x) { return x.id === b.getAttribute("data-inativar"); });
+abrirInativar(p, "inativar");
+});
+});
+box.querySelectorAll("[data-reativar]").forEach(function (b) {
+b.addEventListener("click", function () {
+var p = lista.find(function (x) { return x.id === b.getAttribute("data-reativar"); });
+abrirInativar(p, "reativar");
+});
+});
+}
+function cardPessoa(p) {
+var meta = [classeNome(p.classe), p.grupo];
+if (state.vinculoPessoas === "visitante") {
+if (p.telefone) meta.push(p.telefone);
+if (p.quemConvidou) meta.push("por " + p.quemConvidou);
+}
+var ativa = pessoaAtiva(p);
+var acao = ativa
+? '<button class="btn-red small" data-inativar="' + escapeHtml(p.id) + '">Inativar</button>'
+: '<button class="btn-red small" data-reativar="' + escapeHtml(p.id) + '">Reativar</button>';
+return '<div class="person-card' + (ativa ? "" : " inactive") + '">' +
+'<div class="info"><div class="person-name">' + escapeHtml(p.nome) + '</div>' +
+'<div class="person-meta">' + escapeHtml(meta.join(" · ")) + '</div></div>' +
+'<div class="btns"><button class="btn-ghost small" data-editar="' + escapeHtml(p.id) + '">Editar</button>' + acao + '</div></div>';
+}
+function abrirModalPessoa(p) {
+state.pessoaEditando = p || null;
+var tipo = state.vinculoPessoas;
+var titulo = p ? "Editar " + (tipo === "membro" ? "membro" : "visitante") : "Nova pessoa";
+document.getElementById("modalPessoaTitulo").textContent = titulo;
+document.getElementById("pNome").value = p ? p.nome : "";
+document.getElementById("pClasse").value = p ? p.classe : "";
+document.getElementById("pGrupo").value = p ? p.grupo : "Sem grupo";
+document.getElementById("pTelefone").value = p && p.telefone ? p.telefone : "";
+document.getElementById("pConvidou").value = p && p.quemConvidou ? p.quemConvidou : "";
+document.getElementById("pObs").value = p && p.observacao ? p.observacao : "";
+document.getElementById("camposVisitante").hidden = tipo !== "visitante";
+document.getElementById("pErro").textContent = "";
+document.getElementById("modalPessoa").classList.add("open");
+}
+function fecharModalPessoa() {
+document.getElementById("modalPessoa").classList.remove("open");
+}
+function salvarPessoa(e) {
+e.preventDefault();
+var nome = document.getElementById("pNome").value.trim();
+var classe = document.getElementById("pClasse").value;
+var grupo = document.getElementById("pGrupo").value;
+var erro = document.getElementById("pErro");
+if (!nome) { erro.textContent = "Informe o nome da pessoa."; return; }
+if (!classe) { erro.textContent = "Selecione a classe."; return; }
+erro.textContent = "";
+var tipo = state.vinculoPessoas;
+var p = state.pessoaEditando;
+var params = {
+vinculo: tipo,
+id: p ? p.id : "",
+nome: nome, classe: classe, grupo: grupo
+};
+if (tipo === "visitante") {
+params.telefone = document.getElementById("pTelefone").value.trim();
+params.quemConvidou = document.getElementById("pConvidou").value.trim();
+params.observacao = document.getElementById("pObs").value.trim();
+}
+mostrarSalvando(true);
+api("salvarPessoa", params).then(function () {
+return carregarBase();
+}).catch(function (err) {
+if (/duplic/i.test(err.message)) { erro.textContent = err.message; throw err; }
+aplicarLocal(params);
+}).then(function () {
+fecharModalPessoa();
+renderPessoas();
+toast(p ? "Cadastro atualizado." : "Pessoa cadastrada.");
+}).catch(function (err) {
+erro.textContent = err.message;
+}).then(function () { mostrarSalvando(false); });
+}
+function aplicarLocal(params) {
+var lista = params.vinculo === "membro" ? state.base.membros : state.base.visitantes;
+var existente = params.id ? lista.find(function (x) { return x.id === params.id; }) : null;
+if (existente) {
+existente.nome = params.nome; existente.classe = params.classe; existente.grupo = params.grupo;
+if (params.vinculo === "visitante") {
+existente.telefone = params.telefone; existente.quemConvidou = params.quemConvidou; existente.observacao = params.observacao;
+}
+} else {
+var novo = { id: (params.vinculo === "membro" ? "M" : "V") + Date.now(), nome: params.nome, classe: params.classe, grupo: params.grupo, ativo: true };
+if (params.vinculo === "visitante") {
+novo.telefone = params.telefone; novo.quemConvidou = params.quemConvidou; novo.observacao = params.observacao;
+}
+lista.push(novo);
+}
+preencherSelectsFiltro();
+}
+function abrirInativar(p, acao) {
+state.pessoaInativando = { p: p, acao: acao };
+var ativar = acao === "reativar";
+document.getElementById("modalInativarTitulo").textContent = ativar ? "Reativar pessoa" : "Inativar pessoa";
+document.getElementById("inativarTexto").textContent = ativar
+? "A pessoa volta para a lista de presença e para os relatórios."
+: "A pessoa sai da lista de presença, mas o histórico é mantido e pode ser reativada depois.";
+var btn = document.getElementById("btnConfirmarInativar");
+btn.textContent = ativar ? "Reativar" : "Inativar";
+document.getElementById("modalInativar").classList.add("open");
+}
+function confirmarInativar() {
+var st = state.pessoaInativando;
+if (!st) return;
+var tipo = state.vinculoPessoas;
+var params = { vinculo: tipo, id: st.p.id, nome: st.p.nome };
+var acao = st.acao === "reativar" ? "reativarPessoa" : "inativarPessoa";
+document.getElementById("modalInativar").classList.remove("open");
+mostrarSalvando(true);
+api(acao, params).catch(function () {
+var lista = tipo === "membro" ? state.base.membros : state.base.visitantes;
+var alvo = lista.find(function (x) { return x.id === st.p.id; });
+if (alvo) alvo.ativo = st.acao === "reativar" ? true : false;
+}).then(function () {
+return carregarBase();
+}).then(function () {
+renderPessoas();
+toast(st.acao === "reativar" ? "Pessoa reativada." : "Pessoa inativada.");
+}).catch(function (e) { mostrarErro(e.message); })
+.then(function () { mostrarSalvando(false); state.pessoaInativando = null; });
+}
+
+// ---------- EVENTOS / INICIALIZAÇÃO ----------
+function bloquearZoom() {
+["gesturestart", "gesturechange", "gestureend"].forEach(function (ev) {
+document.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false });
+});
+var ultimo = 0;
+document.addEventListener("touchend", function (e) {
+var agora = Date.now();
+if (agora - ultimo < 300) e.preventDefault();
+ultimo = agora;
+}, { passive: false });
+}
+
+/* Manifest corrigido: icons preenchido, data: URL em vez de blob:, caminhos relativos */
+function criarManifest() {
+var icons = ICONE_URL ? [
+{ src: ICONE_URL, sizes: "192x192", type: "image/png", purpose: "any" },
+{ src: ICONE_URL, sizes: "512x512", type: "image/png", purpose: "maskable" }
+] : [];
+var manifest = {
+name: "Presença ICM Santa Efigênia",
+short_name: "Presença ICM",
+start_url: ".",
+scope: ".",
+display: "standalone",
+orientation: "portrait",
+background_color: "#ffffff",
+theme_color: "#AA1414",
+icons: icons
+};
+var link = document.createElement("link");
+link.rel = "manifest";
+link.href = "data:application/manifest+json," + encodeURIComponent(JSON.stringify(manifest));
+document.head.appendChild(link);
+}
+
+function ligarEventos() {
+document.getElementById("selTipo").addEventListener("change", atualizarSubtipo);
+document.getElementById("btnAbrirEvento").addEventListener("click", abrirEvento);
+document.getElementById("inpSubtipo").addEventListener("input", atualizarChipsSubtipo);
+document.querySelectorAll("#chipsSubtipo [data-subtipo]").forEach(function (c) {
+c.addEventListener("click", function () {
+document.getElementById("inpSubtipo").value = c.getAttribute("data-subtipo");
+atualizarChipsSubtipo();
+});
+});
+document.getElementById("btnTrocar").addEventListener("click", function (e) {
+e.preventDefault();
+state.operador = "";
+mostrarTela("login");
+preencherCampoOperador();
+});
+document.getElementById("btnRelatorios").addEventListener("click", abrirMensal);
+document.getElementById("inpData").addEventListener("change", alterarData);
+document.getElementById("btnGerenciarPessoas").addEventListener("click", abrirPessoas);
+document.getElementById("btnTentarNovamente").addEventListener("click", carregarEventosDia);
+document.querySelectorAll("[data-back]").forEach(function (b) {
+b.addEventListener("click", function () { voltar(b.getAttribute("data-back")); });
+});
+["filtroBusca", "filtroVinculo", "filtroGrupo", "filtroClasse"].forEach(function (id) {
+var el = document.getElementById(id);
+el.addEventListener(id === "filtroBusca" ? "input" : "change", atualizarFiltrosPresenca);
+});
+document.getElementById("btnSalvarPresenca").addEventListener("click", salvarPresenca);
+document.getElementById("btnNovoVisitante").addEventListener("click", abrirModalVisitante);
+document.getElementById("btnFecharVisitante").addEventListener("click", fecharModalVisitante);
+document.getElementById("btnCancelarVisitante").addEventListener("click", fecharModalVisitante);
+document.getElementById("formVisitante").addEventListener("submit", salvarVisitante);
+document.getElementById("modalVisitante").addEventListener("click", function (e) {
+if (e.target === this) fecharModalVisitante();
+});
+document.getElementById("btnRelatorioEvento").addEventListener("click", abrirRelatorioEvento);
+document.getElementById("inpMes").addEventListener("change", carregarMensal);
+["mGrupo", "mVinculo"].forEach(function (id) {
+document.getElementById(id).addEventListener("change", function () {
+state.mesFiltros = { grupo: document.getElementById("mGrupo").value, vinculo: document.getElementById("mVinculo").value };
+renderMensalFiltrado();
+});
+});
+["relGrupo", "relVinculo"].forEach(function (id) {
+document.getElementById(id).addEventListener("change", function () {
+state.relFiltros = { grupo: document.getElementById("relGrupo").value, vinculo: document.getElementById("relVinculo").value };
+renderRelatorioEvento(state.relEvento || montarRelatorioDiaMock());
+});
+});
+document.querySelectorAll(".tab").forEach(function (t) {
+t.addEventListener("click", function () {
+state.vinculoPessoas = t.getAttribute("data-vinculo");
+document.querySelectorAll(".tab").forEach(function (x) { x.classList.toggle("active", x === t); });
+document.getElementById("buscaPessoas").value = "";
+renderPessoas();
+});
+});
+document.getElementById("buscaPessoas").addEventListener("input", renderPessoas);
+document.getElementById("btnNovaPessoa").addEventListener("click", function () { abrirModalPessoa(null); });
+document.getElementById("btnFecharPessoa").addEventListener("click", fecharModalPessoa);
+document.getElementById("btnCancelarPessoa").addEventListener("click", fecharModalPessoa);
+document.getElementById("formPessoa").addEventListener("submit", salvarPessoa);
+document.getElementById("btnCancelarInativar").addEventListener("click", function () {
+document.getElementById("modalInativar").classList.remove("open");
+});
+document.getElementById("btnConfirmarInativar").addEventListener("click", confirmarInativar);
+document.getElementById("modalPessoa").addEventListener("click", function (e) {
+if (e.target === this) fecharModalPessoa();
+});
+document.getElementById("modalInativar").addEventListener("click", function (e) {
+if (e.target === this) this.classList.remove("open");
+});
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+bloquearZoom();
+criarManifest();
+ligarEventos();
+atualizarSubtipo();
+iniciarLogin();
+});
+})();
+</script>
+</body>
+</html>
