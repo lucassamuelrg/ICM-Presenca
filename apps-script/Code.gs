@@ -545,6 +545,14 @@ function aplicarVNIPorClasseRelatorio(porClasse, vni) {
   });
 }
 
+function somarVisitantesNIMes(eventosMes) {
+  let total = 0;
+  (eventosMes || []).forEach(function (ev) {
+    total += lerVisitantesNIPorEvento(String(ev.EventoID)).quantidade;
+  });
+  return total;
+}
+
 // ============ PRESENÇAS ============
 
 function listarPresencas(dados) {
@@ -1317,11 +1325,14 @@ function relatorioMes(dados) {
     porGrupo[p.grupo].presencas += p.presencas;
   });
 
+  const visitantesNaoIdentificados = somarVisitantesNIMes(eventos);
+
   return {
     ok: true,
     mes: mesNormalizado,
     totalEventos: totalEventos,
     totalPresencas: presencas.length,
+    visitantesNaoIdentificados: visitantesNaoIdentificados,
     eventos: eventos.map(function (ev) {
       return {
         eventoId: String(ev.EventoID),

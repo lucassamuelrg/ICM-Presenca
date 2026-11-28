@@ -505,7 +505,7 @@ input[type="date"]:focus, input[type="month"]:focus { outline: 2px solid #f0a0a0
 <table class="tbl"><thead><tr><th>Grupo</th><th class="num">Pessoas</th><th class="num">Presentes</th><th class="num">Ausentes</th><th class="num">%</th></tr></thead><tbody id="tblGrupo"></tbody></table>
 </div>
 <div class="card">
-<h2 class="card-title" id="tituloPresentes">Presentes (0)</h2>
+<h2 class="card-title" id="tituloPresentes">Presença por pessoa (0)</h2>
 <p class="card-sub">Pessoas registradas como presentes neste evento.</p>
 <div id="listaPresentesRel"></div>
 </div>
@@ -544,15 +544,14 @@ input[type="date"]:focus, input[type="month"]:focus { outline: 2px solid #f0a0a0
 </select>
 </div>
 </div>
-<div class="kpi-grid">
+<div class="kpi-grid three">
 <div class="kpi"><div class="kpi-val" id="mEventos">0</div><div class="kpi-label">Eventos</div></div>
-<div class="kpi"><div class="kpi-val" id="mPresencas">0</div><div class="kpi-label">Presenças</div></div>
 <div class="kpi"><div class="kpi-val" id="mMedia">0.0</div><div class="kpi-label">Média/evento</div></div>
 <div class="kpi"><div class="kpi-val" id="mPerc">0%</div><div class="kpi-label">% médio</div></div>
 </div>
 <div class="kpi-grid two" id="mQuebra">
-<div class="kpi"><div class="kpi-val" id="mMem">0</div><div class="kpi-label">Membros</div></div>
 <div class="kpi"><div class="kpi-val" id="mVis">0</div><div class="kpi-label">Visitantes</div></div>
+<div class="kpi"><div class="kpi-val" id="mVni">0</div><div class="kpi-label">Não identificados</div></div>
 </div>
 <div class="card">
 <h2 class="card-title">Frequência por pessoa</h2>
@@ -2102,7 +2101,7 @@ return '<tr><td>' + escapeHtml(lbl) + '</td><td class="num">' + m + '</td><td cl
 }).join("") || '<tr><td colspan="4" class="empty">Sem pessoas no recorte.</td></tr>';
 var operadores = uniq(presentes.map(function (p) { return p.registradoPor; }).filter(Boolean));
 document.getElementById("relOperador").textContent = "Operador: " + (operadores.length ? operadores.join(", ") : "Não informado");
-document.getElementById("tituloPresentes").textContent = "Presentes (" + presentes.length + ")";
+document.getElementById("tituloPresentes").textContent = "Presença por pessoa (" + presentes.length + ")";
 document.getElementById("tituloAusentes").textContent = "Ausentes (" + ausentes.length + ")";
 document.getElementById("listaPresentesRel").innerHTML = listaPessoasRel(sortNome(presentes), "Nenhum presente no recorte.", true);
 document.getElementById("listaAusentesRel").innerHTML = listaPessoasRel(sortNome(ausentes), "Nenhum ausente no recorte.", false);
@@ -2129,14 +2128,49 @@ document.getElementById("mGrupo").value = "todos";
 document.getElementById("mVinculo").value = "todos";
 carregarMensal();
 }
+function vniQuantidadeRespostaPresencas(p, eventoId) {
+var map = mapaVNIDaResposta(p);
+if (map == null) map = vniLocalLer(eventoId);
+return totalVisitantesNI(map);
+}
+function completarVNIRelatorioMes(r) {
+var direto = r.visitantesNaoIdentificados;
+if (direto != null && direto !== "" && !isNaN(parseInt(direto, 10))) {
+r.visitantesNaoIdentificados = Math.max(0, parseInt(direto, 10) || 0);
+return Promise.resolve(r);
+}
+var evs = r.eventos || [];
+if (!evs.length) {
+r.visitantesNaoIdentificados = 0;
+return Promise.resolve(r);
+}
+var chain = Promise.resolve(0);
+evs.forEach(function (ev) {
+var evId = ev.eventoId;
+chain = chain.then(function (acc) {
+return api("presencas", { eventoId: evId }).then(function (p) {
+return acc + vniQuantidadeRespostaPresencas(p, evId);
+}).catch(function () {
+return acc + vniQuantidadeRespostaPresencas(null, evId);
+});
+});
+});
+return chain.then(function (total) {
+r.visitantesNaoIdentificados = Math.max(0, total | 0);
+return r;
+});
+}
 function carregarMensal() {
 state.mesRef = document.getElementById("inpMes").value || state.mesRef;
 var fallback = montarMensalMock();
+mostrarSalvando(true, "Carregando...");
 return apiOuMock("relatorioMes", { mes: state.mesRef }, fallback).then(function (r) {
+return completarVNIRelatorioMes(r);
+}).then(function (r) {
 state.relMes = r;
 renderMensal(r);
 return r;
-});
+}).then(function () { mostrarSalvando(false); }, function () { mostrarSalvando(false); });
 }
 function renderMensalFiltrado() {
 if (state.relMes) renderMensal(state.relMes);
@@ -2158,7 +2192,8 @@ eventos: [
 { eventoId: "EV-D", data: state.mesRef + "-23", tipo: "Culto Especial", subtipo: "Ceia", nomeExibicao: "Culto Especial · Ceia" }
 ],
 pessoas: pessoas,
-porGrupo: []
+porGrupo: [],
+visitantesNaoIdentificados: 0
 };
 }
 function renderMensal(r) {
@@ -2177,15 +2212,17 @@ var pctPessoa = function (p) { return total ? Math.round(pres(p) / total * 100) 
 var somaPres = lista.reduce(function (s, p) { return s + pres(p); }, 0);
 var media = total ? (somaPres / total).toFixed(1) : "0.0";
 var percMedio = (total && lista.length) ? Math.round(somaPres / (total * lista.length) * 100) : 0;
+var vniMes = Math.max(0, parseInt(r.visitantesNaoIdentificados, 10) || 0);
+if (f.grupo !== "todos" && normGrupo(f.grupo) !== normGrupo("Sem grupo")) vniMes = 0;
 document.getElementById("mEventos").textContent = total;
-document.getElementById("mPresencas").textContent = somaPres;
 document.getElementById("mMedia").textContent = media;
 document.getElementById("mPerc").textContent = percMedio + "%";
-document.getElementById("mQuebra").hidden = f.vinculo !== "todos";
-var mem = lista.filter(function (p) { return normVinculo(p.tipo) === "MEMBRO"; }).reduce(function (s, p) { return s + pres(p); }, 0);
+var quebra = document.getElementById("mQuebra");
+if (quebra) quebra.hidden = f.vinculo === "membro";
 var vis = lista.filter(function (p) { return normVinculo(p.tipo) === "VISITANTE"; }).reduce(function (s, p) { return s + pres(p); }, 0);
-document.getElementById("mMem").textContent = mem;
 document.getElementById("mVis").textContent = vis;
+var elVni = document.getElementById("mVni");
+if (elVni) elVni.textContent = f.vinculo === "membro" ? 0 : vniMes;
 document.getElementById("listaEventosMes").innerHTML = eventos.length ? eventos.map(function (e) {
 return '<button class="event-item" data-evmes="' + escapeHtml(e.eventoId) + '"><div><div class="event-name">' + escapeHtml(e.nomeExibicao) + '</div>' +
 '<div class="event-meta">' + escapeHtml(dataBR(e.data)) + '</div></div><span class="pill-muted">Ver</span></button>';
