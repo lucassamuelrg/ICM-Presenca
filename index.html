@@ -233,6 +233,14 @@ border-radius: 10px; padding: 0; cursor: pointer; display: inline-flex; align-it
 .row-edit:active { transform: scale(.97); }
 .row-edit.has-exp { background: #fbe9e9; }
 .row-info { flex: 1; min-width: 0; }
+.vni-badge { display: inline-block; margin-left: 6px; min-width: 22px; padding: 2px 7px; border-radius: 99px; background: #AA1414; color: #fff; font-size: 12px; font-weight: 700; line-height: 1.2; vertical-align: middle; }
+.vni-classe-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f0eaea; }
+.vni-classe-row:last-child { border-bottom: none; }
+.vni-classe-nome { font-size: 14px; font-weight: 600; color: #3b3434; flex: 1; }
+.vni-ctrl { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.vni-qtd { font-size: 18px; font-weight: 700; color: #AA1414; min-width: 28px; text-align: center; }
+.vni-btn { width: 36px; height: 36px; border-radius: 9px; border: 1.5px solid #AA1414; background: #fff; color: #AA1414; font-size: 20px; font-weight: 700; cursor: pointer; line-height: 1; padding: 0; }
+.vni-btn:disabled { opacity: 0.35; cursor: default; }
 .person-name { font-weight: 700; font-size: 15px; }
 .person-meta { font-size: 12px; color: #6b6262; margin-top: 3px; }
 .footer-bar {
@@ -427,7 +435,8 @@ input[type="date"]:focus, input[type="month"]:focus { outline: 2px solid #f0a0a0
 </header>
 <div class="filters">
 <input class="input" id="filtroBusca" type="search" placeholder="Buscar por nome">
-<div class="row-end" style="display:flex; justify-content:flex-end; margin-top:8px">
+<div class="row-end" style="display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; margin-top:8px">
+<button class="btn-ghost small" id="btnVisitanteNI" type="button" style="color:#6b6262; border-color:#d8cfcf">Visitante não identificado<span class="vni-badge" id="vniBadge" hidden>0</span></button>
 <button class="btn-ghost small" id="btnNovoVisitante" type="button" style="color:#AA1414; border-color:#AA1414; background:#fff">+ Visitante</button>
 </div>
 <div class="filter-row">
@@ -486,6 +495,7 @@ input[type="date"]:focus, input[type="month"]:focus { outline: 2px solid #f0a0a0
 <div class="kpi"><div class="kpi-val" id="kVis">0</div><div class="kpi-label">Visitantes presentes</div></div>
 <div class="kpi" id="kOutrosWrap" hidden><div class="kpi-val" id="kOutros">0</div><div class="kpi-label">Outros</div></div>
 </div>
+<p class="helper" id="relVniNota" hidden style="margin:0 4px 10px; text-align:center; font-weight:600; color:#6b6262"></p>
 <div class="card">
 <h2 class="card-title">Classe X Visitante/Membro</h2>
 <table class="tbl"><thead><tr><th>Classe</th><th class="num">Membros</th><th class="num">Visit.</th><th class="num">Total</th></tr></thead><tbody id="tblClasse"></tbody></table>
@@ -678,6 +688,23 @@ input[type="date"]:focus, input[type="month"]:focus { outline: 2px solid #f0a0a0
 </div>
 </div>
 
+<!-- MODAL VISITANTES NÃO IDENTIFICADOS -->
+<div class="overlay-modal center-modal" id="modalVisitantesNI" role="dialog" aria-modal="true" aria-labelledby="modalVisitantesNITitulo">
+<div class="sheet">
+<div class="sheet-head">
+<h2 id="modalVisitantesNITitulo">Visitantes não identificados</h2>
+<button class="icon-btn" style="color:#1f1a1a" id="btnFecharVisitantesNI" aria-label="Fechar" type="button">&times;</button>
+</div>
+<p class="helper" style="margin:0 0 12px">Informe quantos visitantes <strong>sem cadastro</strong> vieram em cada classe (Varão, Senhora, etc.).</p>
+<div id="vniModalLista" aria-live="polite"></div>
+<p class="helper" id="vniModalTotal" style="margin:12px 0 0; font-weight:600; color:#AA1414"></p>
+<div class="btn-row" style="margin-top:12px">
+<button type="button" class="btn-ghost" id="btnCancelarVisitantesNI">Cancelar</button>
+<button type="button" class="btn-red" id="btnSalvarVisitantesNI">Salvar</button>
+</div>
+</div>
+</div>
+
 <!-- MODAL EDITAR NA LISTA DE PRESENÇA -->
 <div class="overlay-modal" id="modalEditarPresenca" role="dialog" aria-modal="true" aria-labelledby="modalEditarPresencaTitulo">
 <div class="sheet">
@@ -746,8 +773,11 @@ input[type="date"]:focus, input[type="month"]:focus { outline: 2px solid #f0a0a0
 var URL_BASE = "https://script.google.com/macros/s/AKfycbxfevkRn1Erg1PRdW8NezraI8kIdVNxP8S6r7BRPWu3yMzseZjgNPH39ciI9-Ma1eLW/exec";
 var TOKEN = "ICM-SANTA-EFIGENIA-2026";
 var CHAVE_OPERADOR = "icm_operador_nome";
+var CHAVE_VNI_PREFIX = "icm_vni_";
 var ICONE_URL = "./icon-192.png";
 var CLASSES = { VR: "Varão", SRA: "Senhora", JV: "Jovens", ADL: "Adolescentes", INT: "Intermediários", CRI: "Crianças", "0-3": "0-3" };
+var ORDEM_CLASSES = ["VR", "SRA", "JV", "ADL", "INT", "CRI", "0-3"];
+var CLASSE_VNI_LEGADO = "__nd";
 var GRUPOS = ["Grupo A", "Grupo B", "Grupo C", "Sem grupo"];
 
 function normalizaTexto(s) {
@@ -803,7 +833,9 @@ presencas: [
 { pessoaId: "M004", tipoPessoa: "membro", status: "Presente" },
 { pessoaId: "V001", tipoPessoa: "visitante", status: "Presente" }
 ],
-experiencias: []
+experiencias: [],
+visitantesNaoIdentificados: 0,
+visitantesNaoIdentificadosPorClasse: {}
 }
 };
 
@@ -829,6 +861,9 @@ mesRef: mesAtualISO(),
 relEvento: null,
 mesVinculo: "todos",
 presencaEditando: null,
+visitantesNI: {},
+visitantesNIOriginais: {},
+visitantesNIRascunho: {},
 atualizandoTela: false,
 appEmSegundoPlano: false,
 ultimoRefreshAuto: 0
@@ -1152,6 +1187,7 @@ if (p.status === "Presente") state.marcados[p.pessoaId] = true;
 });
 state.originais = JSON.parse(JSON.stringify(state.marcados));
 aplicarExperienciasDaApi(r.experiencias);
+aplicarVisitantesNI(r, evId);
 return api("eventos", { data: dataEv }).catch(function () { return { eventos: [] }; });
 }).then(function (r) {
 var ev = (r.eventos || []).find(function (e) { return e.eventoId === evId; });
@@ -1206,9 +1242,222 @@ if (agora !== antes) diffs.push({ pessoaId: id, experiencia: agora });
 });
 return diffs;
 }
+function objetoVNIvazio() { return {}; }
+function cloneMapaVNI(map) { return JSON.parse(JSON.stringify(normalizarMapaVNI(map))); }
+function normalizarMapaVNI(map) {
+var o = {};
+if (!map || typeof map !== "object") return o;
+Object.keys(map).forEach(function (k) {
+var n = Math.max(0, parseInt(map[k], 10) || 0);
+if (n > 0) o[k] = n;
+});
+return o;
+}
+function totalVisitantesNI(map) {
+map = normalizarMapaVNI(map);
+return Object.keys(map).reduce(function (s, k) { return s + (map[k] || 0); }, 0);
+}
+function rotuloClasseVNI(c) {
+if (c === CLASSE_VNI_LEGADO) return "Não detalhado (ajuste por classe)";
+return classeNome(c);
+}
+function mapaVNIDaResposta(r) {
+if (!r) return null;
+var bruto = r.visitantesNaoIdentificadosPorClasse || r.visitantesNIPorClasse || r.porClasse;
+if (bruto && typeof bruto === "object") return normalizarMapaVNI(bruto);
+var q = null;
+if (r.visitantesNaoIdentificados != null) q = Math.max(0, parseInt(r.visitantesNaoIdentificados, 10) || 0);
+if (q == null && r.visitantesNI != null) q = Math.max(0, parseInt(r.visitantesNI, 10) || 0);
+if (q != null && q > 0) {
+var leg = {};
+leg[CLASSE_VNI_LEGADO] = q;
+return leg;
+}
+if (q === 0) return objetoVNIvazio();
+return null;
+}
+function vniLocalLer(eventoId) {
+try {
+var raw = localStorage.getItem(CHAVE_VNI_PREFIX + eventoId);
+if (!raw) return objetoVNIvazio();
+if (String(raw).trim().charAt(0) === "{") return normalizarMapaVNI(JSON.parse(raw));
+var n = Math.max(0, parseInt(raw, 10) || 0);
+if (n > 0) {
+var o = objetoVNIvazio();
+o[CLASSE_VNI_LEGADO] = n;
+return o;
+}
+return objetoVNIvazio();
+} catch (e) { return objetoVNIvazio(); }
+}
+function vniLocalSalvar(eventoId, map) {
+try { localStorage.setItem(CHAVE_VNI_PREFIX + eventoId, JSON.stringify(normalizarMapaVNI(map))); } catch (e) {}
+}
+function aplicarVisitantesNI(resposta, eventoId) {
+var evId = eventoId || (state.eventoAtual && state.eventoAtual.eventoId);
+if (!evId) return;
+var map = mapaVNIDaResposta(resposta);
+if (map == null) map = vniLocalLer(evId);
+state.visitantesNI = map;
+state.visitantesNIOriginais = cloneMapaVNI(map);
+renderVisitantesNIBar();
+}
+function textoVisitantesNI(qtd) {
+qtd = Math.max(0, qtd | 0);
+if (qtd === 0) return "Nenhum visitante não identificado neste evento";
+if (qtd === 1) return "1 visitante não identificado neste evento";
+return qtd + " visitantes não identificados neste evento";
+}
+function textoVisitantesNIDetalhe(map) {
+map = normalizarMapaVNI(map);
+var partes = ORDEM_CLASSES.concat([CLASSE_VNI_LEGADO]).filter(function (c) { return (map[c] || 0) > 0; }).map(function (c) {
+var n = map[c];
+var nome = rotuloClasseVNI(c);
+if (n === 1) return "1 " + nome.toLowerCase();
+return n + " " + nome.toLowerCase();
+});
+if (!partes.length) return "";
+if (partes.length === 1) return partes[0];
+return partes.slice(0, -1).join(", ") + " e " + partes[partes.length - 1];
+}
+function renderVisitantesNIBar() {
+var total = totalVisitantesNI(state.visitantesNI);
+var badge = document.getElementById("vniBadge");
+if (badge) {
+badge.textContent = total;
+badge.hidden = total < 1;
+}
+var enc = !!(state.eventoAtual && state.eventoAtual.encerrado);
+var btn = document.getElementById("btnVisitanteNI");
+if (btn) {
+btn.disabled = enc;
+btn.style.opacity = enc ? "0.4" : "1";
+}
+if (document.getElementById("modalVisitantesNI").classList.contains("open")) renderModalVisitantesNI();
+}
+function mapaVNIAtivoModal() {
+return normalizarMapaVNI(state.visitantesNIRascunho);
+}
+function visitantesNIRascunhoMudou() {
+return JSON.stringify(mapaVNIAtivoModal()) !== JSON.stringify(normalizarMapaVNI(state.visitantesNI));
+}
+function renderModalVisitantesNI() {
+var enc = !!(state.eventoAtual && state.eventoAtual.encerrado);
+var map = mapaVNIAtivoModal();
+var classes = ORDEM_CLASSES.slice();
+if ((map[CLASSE_VNI_LEGADO] || 0) > 0 && classes.indexOf(CLASSE_VNI_LEGADO) < 0) classes.push(CLASSE_VNI_LEGADO);
+var html = classes.map(function (c) {
+var q = map[c] || 0;
+return '<div class="vni-classe-row" data-vni-classe-row="' + escapeHtml(c) + '">' +
+'<span class="vni-classe-nome">' + escapeHtml(rotuloClasseVNI(c)) + '</span>' +
+'<div class="vni-ctrl">' +
+'<button type="button" class="vni-btn" data-vni-classe="' + escapeHtml(c) + '" data-vni-delta="-1" aria-label="Menos ' + escapeHtml(rotuloClasseVNI(c)) + '"' + (enc || q < 1 ? ' disabled' : '') + '>&minus;</button>' +
+'<span class="vni-qtd" id="vniQtd_' + escapeHtml(c) + '">' + q + '</span>' +
+'<button type="button" class="vni-btn" data-vni-classe="' + escapeHtml(c) + '" data-vni-delta="1" aria-label="Mais ' + escapeHtml(rotuloClasseVNI(c)) + '"' + (enc ? ' disabled' : '') + '>+</button>' +
+'</div></div>';
+}).join("");
+document.getElementById("vniModalLista").innerHTML = html;
+var total = totalVisitantesNI(map);
+var tot = document.getElementById("vniModalTotal");
+if (tot) tot.textContent = textoVisitantesNI(total).replace(" neste evento", "");
+var salvar = document.getElementById("btnSalvarVisitantesNI");
+if (salvar) salvar.disabled = enc || !visitantesNIRascunhoMudou();
+}
+function abrirModalVisitantesNI() {
+if (!state.eventoAtual || state.eventoAtual.encerrado) return;
+state.visitantesNIRascunho = cloneMapaVNI(state.visitantesNI);
+renderModalVisitantesNI();
+document.getElementById("modalVisitantesNI").classList.add("open");
+}
+function fecharModalVisitantesNI() {
+document.getElementById("modalVisitantesNI").classList.remove("open");
+state.visitantesNIRascunho = {};
+}
+function cancelarModalVisitantesNI() {
+fecharModalVisitantesNI();
+}
+function salvarModalVisitantesNI() {
+if (!state.eventoAtual || state.eventoAtual.encerrado) return;
+if (!visitantesNIRascunhoMudou()) { fecharModalVisitantesNI(); return; }
+var map = mapaVNIAtivoModal();
+mostrarSalvando(true, "Salvando...");
+salvarVisitantesNI(map).then(function () {
+fecharModalVisitantesNI();
+}).catch(function (err) {
+mostrarErro(err && err.message ? err.message : "Falha ao salvar.");
+}).then(function () { mostrarSalvando(false); });
+}
+function salvarVisitantesNI(map) {
+if (!state.eventoAtual) return Promise.resolve();
+var evId = state.eventoAtual.eventoId;
+var antes = cloneMapaVNI(state.visitantesNI);
+map = normalizarMapaVNI(map);
+var qtd = totalVisitantesNI(map);
+return fetch(URL_BASE, {
+method: "POST",
+headers: { "Content-Type": "text/plain;charset=utf-8" },
+body: JSON.stringify({
+acao: "salvarVisitantesNaoIdentificados",
+token: TOKEN,
+eventoId: evId,
+quantidade: qtd,
+porClasse: map,
+registradoPor: state.operador
+})
+}).then(function (r) { return r.json(); }).then(function (j) {
+if (!j || j.ok === false) throw new Error((j && j.erro) || "Erro ao salvar visitantes não identificados.");
+state.visitantesNI = map;
+state.visitantesNIOriginais = cloneMapaVNI(map);
+renderVisitantesNIBar();
+vniLocalSalvar(evId, map);
+}).catch(function (err) {
+if (ehAcaoDesconhecida(err && err.message)) {
+return api("salvarVisitantesNaoIdentificados", {
+eventoId: evId, quantidade: qtd, porClasse: JSON.stringify(map), registradoPor: state.operador
+}).then(function () {
+state.visitantesNI = map;
+state.visitantesNIOriginais = cloneMapaVNI(map);
+renderVisitantesNIBar();
+vniLocalSalvar(evId, map);
+}).catch(function (e2) {
+if (!ehAcaoDesconhecida(e2 && e2.message)) {
+state.visitantesNI = antes;
+renderVisitantesNIBar();
+throw e2;
+}
+state.visitantesNI = map;
+state.visitantesNIOriginais = cloneMapaVNI(map);
+renderVisitantesNIBar();
+vniLocalSalvar(evId, map);
+});
+}
+state.visitantesNI = antes;
+renderVisitantesNIBar();
+throw err;
+});
+}
+function ajustarVisitantesNIClasse(classe, delta) {
+if (!state.eventoAtual || state.eventoAtual.encerrado || !classe) return;
+if (!document.getElementById("modalVisitantesNI").classList.contains("open")) return;
+delta = parseInt(delta, 10) || 0;
+if (!delta) return;
+var map = cloneMapaVNI(state.visitantesNIRascunho);
+var cur = map[classe] || 0;
+var novo = Math.max(0, cur + delta);
+if (novo === cur) return;
+if (novo === 0) delete map[classe];
+else map[classe] = novo;
+state.visitantesNIRascunho = map;
+renderModalVisitantesNI();
+}
 function carregarPresencas() {
 var evId = state.eventoAtual.eventoId;
-var fallback = { presencas: MOCK.presencas.presencas, experiencias: MOCK.presencas.experiencias || [] };
+var fallback = {
+presencas: MOCK.presencas.presencas,
+experiencias: MOCK.presencas.experiencias || [],
+visitantesNaoIdentificados: MOCK.presencas.visitantesNaoIdentificados || 0,
+visitantesNaoIdentificadosPorClasse: MOCK.presencas.visitantesNaoIdentificadosPorClasse || {}
+};
 return apiOuMock("presencas", { eventoId: evId }, fallback).then(function (r) {
 state.marcados = {};
 (r.presencas || []).forEach(function (p) {
@@ -1216,6 +1465,7 @@ if (p.status === "Presente") state.marcados[p.pessoaId] = true;
 });
 state.originais = JSON.parse(JSON.stringify(state.marcados));
 aplicarExperienciasDaApi(r.experiencias);
+aplicarVisitantesNI(r, evId);
 renderPresenca();
 });
 }
@@ -1327,10 +1577,13 @@ return '<option value="' + g + '"' + (g === "Sem grupo" ? " selected" : "") + '>
 }).join("");
 }
 function atualizarBotaoVisitante() {
-var btn = document.getElementById("btnNovoVisitante");
 var enc = !!(state.eventoAtual && state.eventoAtual.encerrado);
+var btn = document.getElementById("btnNovoVisitante");
+if (btn) {
 btn.disabled = enc;
 btn.style.opacity = enc ? "0.4" : "1";
+}
+renderVisitantesNIBar();
 }
 function abrirModalVisitante() {
 if (state.eventoAtual && state.eventoAtual.encerrado) return;
@@ -1532,6 +1785,7 @@ if (p.status === "Presente") state.marcados[p.pessoaId] = true;
 });
 state.originais = JSON.parse(JSON.stringify(state.marcados));
 aplicarExperienciasDaApi(r.experiencias);
+aplicarVisitantesNI(r);
 })
 ]).then(function () {
 var alvo = novoId || (state.base.visitantes.filter(function (v) { return v.nome === nome; }).pop() || {}).id;
@@ -1770,7 +2024,15 @@ var pessoas = todasPessoas().map(function (p) {
 return { id: p.id, nome: p.nome, grupo: p.grupo, classe: p.classe, tipo: p.tipo, presente: !!state.marcados[p.id], registradoPor: state.operador, timestamp: "" };
 });
 var presentes = pessoas.filter(function (p) { return p.presente; });
-return { totalPresentes: presentes.length, totalPessoas: pessoas.length, pessoas: pessoas };
+var vniMap = cloneMapaVNI(state.visitantesNI);
+var vni = totalVisitantesNI(vniMap);
+return {
+totalPresentes: presentes.length + vni,
+totalPessoas: pessoas.length,
+pessoas: pessoas,
+visitantesNaoIdentificados: vni,
+visitantesNaoIdentificadosPorClasse: vniMap
+};
 }
 function renderRelatorioEvento(r) {
 var f = state.relFiltros || { grupo: "todos", vinculo: "todos" };
@@ -1786,11 +2048,33 @@ var perc = total ? Math.round((presentes.length / total) * 100) : 0;
 var mem = presentes.filter(function (p) { return normVinculo(p.tipo) === "MEMBRO"; }).length;
 var vis = presentes.filter(function (p) { return normVinculo(p.tipo) === "VISITANTE"; }).length;
 var outros = presentes.filter(function (p) { return normVinculo(p.tipo) === "OUTRO"; }).length;
-document.getElementById("kPres").textContent = presentes.length;
+var vniMap = mapaVNIDaResposta(r);
+if (vniMap == null) {
+vniMap = normalizarMapaVNI(r.visitantesNaoIdentificadosPorClasse);
+if (!totalVisitantesNI(vniMap)) {
+var leg = Math.max(0, parseInt(r.visitantesNaoIdentificados, 10) || 0);
+if (leg > 0) vniMap[CLASSE_VNI_LEGADO] = leg;
+}
+}
+var vni = totalVisitantesNI(vniMap);
+var notaVni = document.getElementById("relVniNota");
+if (notaVni) {
+if (vni > 0) {
+var det = textoVisitantesNIDetalhe(vniMap);
+notaVni.hidden = false;
+notaVni.textContent = det
+? (textoVisitantesNI(vni).replace(" neste evento", "") + " (" + det + ")")
+: textoVisitantesNI(vni).replace(" neste evento", "");
+} else {
+notaVni.hidden = true;
+notaVni.textContent = "";
+}
+}
+document.getElementById("kPres").textContent = presentes.length + vni;
 document.getElementById("kAus").textContent = ausentes.length;
 document.getElementById("kPerc").textContent = perc + "%";
 document.getElementById("kMem").textContent = mem;
-document.getElementById("kVis").textContent = vis;
+document.getElementById("kVis").textContent = vis + vni;
 document.getElementById("relQuebra").hidden = f.vinculo !== "todos";
 var linhaOutros = document.getElementById("kOutrosWrap");
 if (linhaOutros) {
@@ -1804,11 +2088,17 @@ var pr = sub.filter(function (p) { return p.presente; }).length;
 var pc = sub.length ? Math.round(pr / sub.length * 100) : 0;
 return '<tr><td>' + escapeHtml(rotuloGrupo(g)) + '</td><td class="num">' + sub.length + '</td><td class="num">' + pr + '</td><td class="num">' + (sub.length - pr) + '</td><td class="num">' + pc + '%</td></tr>';
 }).join("") || '<tr><td colspan="5" class="empty">Sem pessoas no recorte.</td></tr>';
-var classes = ORDEM_CLASSES.filter(function (c) { return todas.some(function (p) { return p.classe === c; }); });
+var classes = ORDEM_CLASSES.filter(function (c) {
+return todas.some(function (p) { return p.classe === c; }) || (vniMap[c] || 0) > 0;
+});
+if ((vniMap[CLASSE_VNI_LEGADO] || 0) > 0) classes.push(CLASSE_VNI_LEGADO);
 document.getElementById("tblClasse").innerHTML = classes.map(function (c) {
 var m = presentes.filter(function (p) { return p.classe === c && normVinculo(p.tipo) === "MEMBRO"; }).length;
 var v = presentes.filter(function (p) { return p.classe === c && normVinculo(p.tipo) === "VISITANTE"; }).length;
-return '<tr><td>' + escapeHtml(classeNome(c)) + '</td><td class="num">' + m + '</td><td class="num">' + v + '</td><td class="num">' + (m + v) + '</td></tr>';
+var ni = vniMap[c] || 0;
+var visTotal = v + ni;
+var lbl = c === CLASSE_VNI_LEGADO ? rotuloClasseVNI(c) : classeNome(c);
+return '<tr><td>' + escapeHtml(lbl) + '</td><td class="num">' + m + '</td><td class="num">' + visTotal + '</td><td class="num">' + (m + visTotal) + '</td></tr>';
 }).join("") || '<tr><td colspan="4" class="empty">Sem pessoas no recorte.</td></tr>';
 var operadores = uniq(presentes.map(function (p) { return p.registradoPor; }).filter(Boolean));
 document.getElementById("relOperador").textContent = "Operador: " + (operadores.length ? operadores.join(", ") : "Não informado");
@@ -1830,7 +2120,6 @@ return '<div class="person-card"><div class="info"><div class="person-name">' + 
 }
 
 // ---------- TELA 5: RELATÓRIO MENSAL ----------
-var ORDEM_CLASSES = ["VR", "SRA", "JV", "ADL", "INT", "CRI", "0-3"];
 function abrirMensal() {
 state.mesRef = mesAtualISO();
 state.mesFiltros = { grupo: "todos", vinculo: "todos" };
@@ -2248,6 +2537,15 @@ el.addEventListener(id === "filtroBusca" ? "input" : "change", atualizarFiltrosP
 });
 document.getElementById("btnSalvarPresenca").addEventListener("click", salvarPresenca);
 document.getElementById("btnNovoVisitante").addEventListener("click", abrirModalVisitante);
+document.getElementById("btnVisitanteNI").addEventListener("click", abrirModalVisitantesNI);
+document.getElementById("btnFecharVisitantesNI").addEventListener("click", cancelarModalVisitantesNI);
+document.getElementById("btnCancelarVisitantesNI").addEventListener("click", cancelarModalVisitantesNI);
+document.getElementById("btnSalvarVisitantesNI").addEventListener("click", salvarModalVisitantesNI);
+document.getElementById("modalVisitantesNI").addEventListener("click", function (e) {
+if (e.target === this) cancelarModalVisitantesNI();
+var b = e.target.closest("[data-vni-delta]");
+if (b) ajustarVisitantesNIClasse(b.getAttribute("data-vni-classe"), b.getAttribute("data-vni-delta"));
+});
 document.getElementById("btnFecharVisitante").addEventListener("click", fecharModalVisitante);
 document.getElementById("btnCancelarVisitante").addEventListener("click", fecharModalVisitante);
 document.getElementById("formVisitante").addEventListener("submit", salvarVisitante);
