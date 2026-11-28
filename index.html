@@ -2133,31 +2133,35 @@ var map = mapaVNIDaResposta(p);
 if (map == null) map = vniLocalLer(eventoId);
 return totalVisitantesNI(map);
 }
+function relatorioMesIncluiVNI(r) {
+return r && r.visitantesNaoIdentificados != null && r.visitantesNaoIdentificados !== "";
+}
 function completarVNIRelatorioMes(r) {
-var direto = r.visitantesNaoIdentificados;
-if (direto != null && direto !== "" && !isNaN(parseInt(direto, 10))) {
-r.visitantesNaoIdentificados = Math.max(0, parseInt(direto, 10) || 0);
+if (relatorioMesIncluiVNI(r)) {
+r.visitantesNaoIdentificados = Math.max(0, parseInt(r.visitantesNaoIdentificados, 10) || 0);
 return Promise.resolve(r);
 }
+var mes = r.mes || state.mesRef;
+return api("vniMes", { mes: mes }).then(function (v) {
+r.visitantesNaoIdentificados = Math.max(0, parseInt(v.visitantesNaoIdentificados, 10) || 0);
+return r;
+}).catch(function () {
 var evs = r.eventos || [];
 if (!evs.length) {
 r.visitantesNaoIdentificados = 0;
-return Promise.resolve(r);
-}
-var chain = Promise.resolve(0);
-evs.forEach(function (ev) {
-var evId = ev.eventoId;
-chain = chain.then(function (acc) {
-return api("presencas", { eventoId: evId }).then(function (p) {
-return acc + vniQuantidadeRespostaPresencas(p, evId);
-}).catch(function () {
-return acc + vniQuantidadeRespostaPresencas(null, evId);
-});
-});
-});
-return chain.then(function (total) {
-r.visitantesNaoIdentificados = Math.max(0, total | 0);
 return r;
+}
+return Promise.all(evs.map(function (ev) {
+var evId = ev.eventoId;
+return api("presencas", { eventoId: evId }).then(function (p) {
+return vniQuantidadeRespostaPresencas(p, evId);
+}).catch(function () {
+return vniQuantidadeRespostaPresencas(null, evId);
+});
+})).then(function (vals) {
+r.visitantesNaoIdentificados = vals.reduce(function (a, b) { return a + b; }, 0);
+return r;
+});
 });
 }
 function carregarMensal() {
@@ -2165,12 +2169,20 @@ state.mesRef = document.getElementById("inpMes").value || state.mesRef;
 var fallback = montarMensalMock();
 mostrarSalvando(true, "Carregando...");
 return apiOuMock("relatorioMes", { mes: state.mesRef }, fallback).then(function (r) {
-return completarVNIRelatorioMes(r);
-}).then(function (r) {
 state.relMes = r;
+if (!relatorioMesIncluiVNI(r)) r.visitantesNaoIdentificados = 0;
 renderMensal(r);
-return r;
-}).then(function () { mostrarSalvando(false); }, function () { mostrarSalvando(false); });
+mostrarSalvando(false);
+if (relatorioMesIncluiVNI(r)) return r;
+return completarVNIRelatorioMes(r).then(function (r2) {
+state.relMes = r2;
+renderMensal(r2);
+return r2;
+});
+}).catch(function (err) {
+mostrarSalvando(false);
+mostrarErro(err && err.message ? err.message : "Falha ao carregar relatório mensal.");
+});
 }
 function renderMensalFiltrado() {
 if (state.relMes) renderMensal(state.relMes);

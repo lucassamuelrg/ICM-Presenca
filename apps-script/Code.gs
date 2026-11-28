@@ -72,6 +72,7 @@ function rotear(e, metodo) {
       case 'experiencia':                       return resposta(salvarExperiencia(dados));
       case 'relatorioDia':                      return resposta(relatorioDia(dados));
       case 'relatorioMes':                      return resposta(relatorioMes(dados));
+      case 'vniMes':                            return resposta(vniMes(dados));
       case 'listarPessoas':                     return resposta(listarPessoas(dados));
       case 'salvarPessoa':                      return resposta(salvarPessoa(dados));
       case 'inativarPessoa':                    return resposta(inativarPessoa(dados));
@@ -431,20 +432,10 @@ function normalizarPorClasseVNI(porClasse) {
   return { porClasse: out, quantidade: quantidade };
 }
 
-function lerVisitantesNIPorEvento(eventoId) {
+function vniFromRow(row) {
   const vazio = { porClasse: {}, quantidade: 0 };
-  if (!eventoId) return vazio;
+  if (!row) return vazio;
 
-  const aba = SS.getSheetByName(ABA_VISITANTES_NI);
-  if (!aba) return vazio;
-
-  const linhas = lerAba(ABA_VISITANTES_NI).filter(function (r) {
-    return String(r.EventoID) === String(eventoId);
-  });
-
-  if (!linhas.length) return vazio;
-
-  const row = linhas[linhas.length - 1];
   let json = row.PorClasseJSON;
 
   if (json && typeof json === 'object') {
@@ -464,6 +455,27 @@ function lerVisitantesNIPorEvento(eventoId) {
     return { porClasse: {}, quantidade: legado };
   }
   return vazio;
+}
+
+/** Uma leitura da aba VisitantesNI → mapa eventoId → { porClasse, quantidade }. */
+function mapaVNIPorEvento() {
+  const map = {};
+  const aba = SS.getSheetByName(ABA_VISITANTES_NI);
+  if (!aba) return map;
+
+  lerAba(ABA_VISITANTES_NI).forEach(function (r) {
+    const id = String(r.EventoID || '');
+    if (!id) return;
+    map[id] = vniFromRow(r);
+  });
+  return map;
+}
+
+function lerVisitantesNIPorEvento(eventoId, mapOpt) {
+  const vazio = { porClasse: {}, quantidade: 0 };
+  if (!eventoId) return vazio;
+  const map = mapOpt || mapaVNIPorEvento();
+  return map[String(eventoId)] || vazio;
 }
 
 function anexarVNIParaApi(vni) {
@@ -546,11 +558,54 @@ function aplicarVNIPorClasseRelatorio(porClasse, vni) {
 }
 
 function somarVisitantesNIMes(eventosMes) {
+  const map = mapaVNIPorEvento();
   let total = 0;
   (eventosMes || []).forEach(function (ev) {
-    total += lerVisitantesNIPorEvento(String(ev.EventoID)).quantidade;
+    const hit = map[String(ev.EventoID)];
+    total += hit ? hit.quantidade : 0;
   });
   return total;
+}
+
+function validarMesRelatorio(mes) {
+  const bruto = String(mes || '').trim();
+  const partes = /^(\d{4})-(\d{1,2})$/.exec(bruto);
+
+  if (!partes) {
+    return { ok: false, erro: 'Informe o mês no formato AAAA-MM' };
+  }
+
+  const ano = Number(partes[1]);
+  const numeroMes = Number(partes[2]);
+
+  if (numeroMes < 1 || numeroMes > 12) {
+    return { ok: false, erro: 'Mês inválido: use de 01 a 12' };
+  }
+
+  if (ano < 2000 || ano > 2100) {
+    return { ok: false, erro: 'Ano fora do intervalo aceito' };
+  }
+
+  return {
+    ok: true,
+    mesNormalizado: partes[1] + '-' + String(numeroMes).padStart(2, '0')
+  };
+}
+
+/** Só o total VNI do mês (rápido, 1 leitura da aba VisitantesNI). */
+function vniMes(dados) {
+  const val = validarMesRelatorio(dados.mes);
+  if (!val.ok) return val;
+
+  const eventos = lerAba(ABA_EVENTOS).filter(function (ev) {
+    return dataISO(ev.Data).substring(0, 7) === val.mesNormalizado;
+  });
+
+  return {
+    ok: true,
+    mes: val.mesNormalizado,
+    visitantesNaoIdentificados: somarVisitantesNIMes(eventos)
+  };
 }
 
 // ============ PRESENÇAS ============
@@ -582,7 +637,8 @@ function listarPresencas(dados) {
       };
     });
 
-  const vni = lerVisitantesNIPorEvento(eventoId);
+  const mapVni = mapaVNIPorEvento();
+  const vni = lerVisitantesNIPorEvento(eventoId, mapVni);
 
   return Object.assign(
     { ok: true, presencas: presencas, experiencias: experiencias },
@@ -1245,26 +1301,10 @@ function relatorioDia(dados) {
 }
 
 function relatorioMes(dados) {
-  const mes = String(dados.mes || '').trim();
+  const val = validarMesRelatorio(dados.mes);
+  if (!val.ok) return val;
 
-  const partes = /^(\d{4})-(\d{1,2})$/.exec(mes);
-
-  if (!partes) {
-    return { ok: false, erro: 'Informe o mês no formato AAAA-MM' };
-  }
-
-  const ano = Number(partes[1]);
-  const numeroMes = Number(partes[2]);
-
-  if (numeroMes < 1 || numeroMes > 12) {
-    return { ok: false, erro: 'Mês inválido: use de 01 a 12' };
-  }
-
-  if (ano < 2000 || ano > 2100) {
-    return { ok: false, erro: 'Ano fora do intervalo aceito' };
-  }
-
-  const mesNormalizado = partes[1] + '-' + String(numeroMes).padStart(2, '0');
+  const mesNormalizado = val.mesNormalizado;
 
   const eventos = lerAba(ABA_EVENTOS).filter(function (ev) {
     return dataISO(ev.Data).substring(0, 7) === mesNormalizado;
@@ -1361,7 +1401,7 @@ function testeDiagnostico() {
     'listarPessoas', 'salvarPessoa', 'alterarAtivo',
     'inativarPessoa', 'reativarPessoa',
     'salvarVisitantes', 'editarVisitante', 'salvarExperiencia',
-    'relatorioDia', 'relatorioMes'
+    'relatorioDia', 'relatorioMes', 'vniMes', 'validarMesRelatorio', 'mapaVNIPorEvento'
   ];
 
   const existentes = {
