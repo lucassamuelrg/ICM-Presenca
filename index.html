@@ -185,10 +185,20 @@ cursor: pointer; color: #1f1a1a;
 .event-item:active { background: #faf5f5; }
 .event-name { font-weight: 600; font-size: 15px; }
 .event-meta { font-size: 12px; color: #6b6262; margin-top: 2px; }
+.presenca-sticky {
+position: sticky; top: 0; z-index: 45;
+box-shadow: 0 2px 8px rgba(170,20,20,.2);
+}
+#scr-presenca .topbar {
+position: static; z-index: auto;
+box-shadow: none;
+}
 .filters {
-position: sticky; top: calc(env(safe-area-inset-top) + 76px); z-index: 45;
 background: #fff; border-bottom: 1px solid #ebe3e3; padding: 10px 16px 8px;
 isolation: isolate; pointer-events: auto;
+}
+#scr-presenca .filters {
+position: static; top: auto; z-index: auto;
 }
 .filters .input, .filters .select { min-height: 40px; padding: 8px 10px; font-size: 16px; }
 .filter-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 8px; position: relative; z-index: 2; }
@@ -408,6 +418,7 @@ input[type="date"]:focus, input[type="month"]:focus { outline: 2px solid #f0a0a0
 
 <!-- TELA 3: LISTA DE PRESENÇA -->
 <section class="screen" id="scr-presenca" aria-label="Lista de presença">
+<div class="presenca-sticky">
 <header class="topbar">
 <button class="icon-btn" data-back="eventos" aria-label="Voltar">&larr;</button>
 <div style="flex:1; min-width:0">
@@ -433,6 +444,7 @@ input[type="date"]:focus, input[type="month"]:focus { outline: 2px solid #f0a0a0
 <select class="select" id="filtroClasse" aria-label="Classe"></select>
 </div>
 <div class="alpha-strip" id="alphaStrip" role="group" aria-label="Filtrar por letra"></div>
+</div>
 </div>
 <div class="person-list" id="listaPresenca"></div>
 <div class="footer-bar">
@@ -479,12 +491,12 @@ input[type="date"]:focus, input[type="month"]:focus { outline: 2px solid #f0a0a0
 <div class="kpi" id="kOutrosWrap" hidden><div class="kpi-val" id="kOutros">0</div><div class="kpi-label">Outros</div></div>
 </div>
 <div class="card">
-<h2 class="card-title">Resumo por grupo</h2>
-<table class="tbl"><thead><tr><th>Grupo</th><th class="num">Pessoas</th><th class="num">Presentes</th><th class="num">Ausentes</th><th class="num">%</th></tr></thead><tbody id="tblGrupo"></tbody></table>
+<h2 class="card-title">Classe X Visitante/Membro</h2>
+<table class="tbl"><thead><tr><th>Classe</th><th class="num">Membros</th><th class="num">Visit.</th><th class="num">Total</th></tr></thead><tbody id="tblClasse"></tbody></table>
 </div>
 <div class="card">
-<h2 class="card-title">Classe × Vínculo</h2>
-<table class="tbl"><thead><tr><th>Classe</th><th class="num">Membros</th><th class="num">Visit.</th><th class="num">Total</th></tr></thead><tbody id="tblClasse"></tbody></table>
+<h2 class="card-title">Resumo por grupo</h2>
+<table class="tbl"><thead><tr><th>Grupo</th><th class="num">Pessoas</th><th class="num">Presentes</th><th class="num">Ausentes</th><th class="num">%</th></tr></thead><tbody id="tblGrupo"></tbody></table>
 </div>
 <div class="card">
 <h2 class="card-title" id="tituloPresentes">Presentes (0)</h2>
