@@ -929,17 +929,33 @@ mostrarErro(e && e.reason && e.reason.message ? e.reason.message : "Falha inespe
 });
 
 // ---------- REDE ----------
+var API_TIMEOUT_MS = 50000;
 function api(acao, params) {
 var qs = "?acao=" + encodeURIComponent(acao) + "&token=" + encodeURIComponent(TOKEN);
 var p = params || {};
 Object.keys(p).forEach(function (k) {
 if (p[k] !== undefined && p[k] !== null) qs += "&" + encodeURIComponent(k) + "=" + encodeURIComponent(p[k]);
 });
-return fetch(URL_BASE + qs, { method: "GET" })
+var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, API_TIMEOUT_MS) : null;
+function clearApiTimer() {
+if (timer) { clearTimeout(timer); timer = null; }
+}
+var fetchOpts = { method: "GET" };
+if (ctrl) fetchOpts.signal = ctrl.signal;
+return fetch(URL_BASE + qs, fetchOpts)
 .then(function (r) { return r.json(); })
 .then(function (j) {
+clearApiTimer();
 if (!j || j.ok === false) throw new Error((j && j.erro) || "Erro na comunicação com a API.");
 return j;
+})
+.catch(function (err) {
+clearApiTimer();
+if (ctrl && err && err.name === "AbortError") {
+throw new Error("A API demorou demais. Verifique a internet e tente novamente.");
+}
+throw err;
 });
 }
 function apiOuMock(acao, params, fallback) {
@@ -966,6 +982,13 @@ var ultimo = state.pilha.pop();
 if (destino) {
 state.pilha = [];
 mostrarTela(destino);
+if (destino === "eventos") {
+var conteudo = document.getElementById("eventosConteudo");
+if (conteudo && conteudo.hidden) {
+sincronizarEventosDoDia();
+carregarBase().catch(function () {});
+}
+}
 return;
 }
 if (ultimo) mostrarTela(ultimo.tela, ultimo);
@@ -1007,16 +1030,26 @@ document.getElementById("eventosOperador").textContent = "Operador: " + state.op
 state.pilha = [];
 mostrarTela("eventos");
 if (comToast) toast("Bem-vindo, " + state.operador + "!");
-carregarBase().then(function () { carregarEventosDia(); });
+sincronizarEventosDoDia();
+carregarBase().catch(function (err) { console.warn("base:", err && err.message); });
 }
 
 // ---------- DADOS ----------
 function carregarBase() {
 return apiOuMock("base", {}, MOCK.base).then(function (r) {
+try {
 state.base = { membros: r.membros || [], visitantes: r.visitantes || [] };
 preencherSelectsFiltro();
 preencherSelectsPessoa();
+} catch (err) {
+console.warn("carregarBase:", err && err.message);
+}
+return r;
 });
+}
+function sincronizarEventosDoDia() {
+mostrarEstadoEventos("loading");
+return carregarEventosDia();
 }
 function preencherSelectsFiltro() {
 var gs = document.getElementById("filtroGrupo");
@@ -1058,10 +1091,14 @@ return api("eventos", { data: state.data }).catch(function (err) {
 console.warn("Usando dados de demonstração:", err && err.message);
 return fallback;
 }).then(function (r) {
+try {
 state.eventos = r.eventos || [];
 atualizarDataTela();
 renderEventosDia();
 mostrarEstadoEventos("ok");
+} catch (err) {
+mostrarEstadoEventos("erro", (err && err.message) || "Falha ao exibir eventos.");
+}
 }).catch(function (err) {
 mostrarEstadoEventos("erro", err && err.message);
 });
@@ -1970,7 +2007,10 @@ if (t === "presenca") return atualizarTelaPresenca(opts);
 if (t === "eventos") {
 state.atualizandoTela = true;
 mostrarSalvando(true, "Atualizando...");
-return carregarBase().then(function () { return carregarEventosDia(); }).then(function () {
+return Promise.all([
+sincronizarEventosDoDia(),
+carregarBase().catch(function (err) { console.warn("base:", err && err.message); })
+]).then(function () {
 if (!opts.silencioso) toast(opts.sync ? "Sincronizado." : "Lista atualizada.");
 }).catch(function (err) {
 if (!opts.silencioso) mostrarErro(err && err.message ? err.message : "Falha ao atualizar.");
