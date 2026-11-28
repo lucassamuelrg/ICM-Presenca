@@ -300,6 +300,15 @@ padding: 12px 16px calc(env(safe-area-inset-bottom) + 12px); font-size: 13px;
 }
 .error-bar.show { display: block; }
 .error-bar strong { display: block; font-size: 14px; margin-bottom: 2px; }
+.ptr-indicator {
+position: fixed; top: 0; left: 50%; transform: translate(-50%, calc(-100% - 8px));
+transition: transform .18s ease; z-index: 100; pointer-events: none;
+background: #fff; border: 1px solid #ebe3e3; border-top: none; border-radius: 0 0 12px 12px;
+padding: 8px 14px; font-size: 13px; font-weight: 600; color: #AA1414;
+box-shadow: 0 3px 10px rgba(0,0,0,.08); display: flex; align-items: center; gap: 8px;
+}
+.ptr-indicator.show { transform: translate(-50%, env(safe-area-inset-top)); }
+.ptr-indicator .spinner { width: 18px; height: 18px; border-width: 2px; flex: 0 0 auto; }
 .toast-msg {
 position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 90px);
 background: #2a2323; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 95; display: none; max-width: 90%;
@@ -737,6 +746,10 @@ input[type="date"]:focus, input[type="month"]:focus { outline: 2px solid #f0a0a0
 <div id="overlayTexto">Salvando...</div>
 </div>
 
+<div class="ptr-indicator" id="ptrIndicator" aria-hidden="true" hidden>
+<div class="spinner" id="ptrSpinner" hidden></div>
+<span id="ptrLabel">Puxe para atualizar</span>
+</div>
 <div class="toast-msg" id="toast" role="status"></div>
 <div class="error-bar" id="errorBar" role="alert">
 <strong>Ops, algo deu errado</strong>
@@ -833,7 +846,9 @@ pessoaInativando: null,
 mesRef: mesAtualISO(),
 relEvento: null,
 mesVinculo: "todos",
-presencaEditando: null
+presencaEditando: null,
+atualizandoTela: false,
+ultimaOculta: 0
 };
 
 // ---------- UTILITÁRIOS ----------
@@ -1109,10 +1124,13 @@ document.getElementById("filtroClasse").value = "todas";
 renderAlfabeto();
 carregarPresencas();
 }
-function atualizarTelaPresenca() {
-if (!state.eventoAtual) return;
+function atualizarTelaPresenca(opts) {
+opts = opts || {};
+if (!state.eventoAtual) return Promise.resolve();
 var btn = document.getElementById("btnAtualizarPresenca");
-if (btn && btn.disabled) return;
+if (btn && btn.disabled) return Promise.resolve();
+if (state.atualizandoTela) return Promise.resolve();
+state.atualizandoTela = true;
 var f = {
 busca: document.getElementById("filtroBusca").value,
 vinculo: document.getElementById("filtroVinculo").value,
@@ -1159,12 +1177,13 @@ document.getElementById("presSub").textContent = dataBR(ev.data) + " · " + ev.t
 atualizarBotaoVisitante();
 renderAlfabeto();
 renderLista();
-toast("Lista atualizada.");
+if (!opts.silencioso) toast("Lista atualizada.");
 }).catch(function (err) {
-mostrarErro(err && err.message ? err.message : "Falha ao atualizar.");
+if (!opts.silencioso) mostrarErro(err && err.message ? err.message : "Falha ao atualizar.");
 }).then(function () {
 if (btn) { btn.disabled = false; btn.classList.remove("busy"); }
 mostrarSalvando(false);
+state.atualizandoTela = false;
 });
 }
 function textoExperiencia(e) {
@@ -1683,16 +1702,83 @@ m.classList.add("open");
 }
 
 // ---------- TELA 4: RELATÓRIO DO EVENTO ----------
+function carregarRelatorioEvento() {
+if (!state.eventoAtual) return Promise.resolve();
+var evId = state.eventoAtual.eventoId;
+var fallback = montarRelatorioDiaMock();
+return apiOuMock("relatorioDia", { eventoId: evId }, fallback).then(function (r) {
+state.relEvento = r;
+renderRelatorioEvento(r);
+return r;
+});
+}
 function abrirRelatorioEvento() {
 irPara("relatorio");
 document.getElementById("relTitulo").textContent = state.eventoAtual.nomeExibicao;
 document.getElementById("relData").textContent = dataBR(state.eventoAtual.data) + " · " + state.eventoAtual.tipo;
-var evId = state.eventoAtual.eventoId;
-var fallback = montarRelatorioDiaMock();
-apiOuMock("relatorioDia", { eventoId: evId }, fallback).then(function (r) {
-state.relEvento = r;
-renderRelatorioEvento(r);
+carregarRelatorioEvento();
+}
+function podeAtualizarTelaAuto() {
+if (!state.operador || state.telaAtual === "login") return false;
+if (state.atualizandoTela) return false;
+if (document.querySelector(".overlay-modal.open, .spinner-overlay.open")) return false;
+return true;
+}
+function atualizarTelaAtual(opts) {
+opts = opts || {};
+if (!podeAtualizarTelaAuto()) return Promise.resolve();
+var t = state.telaAtual;
+if (t === "presenca") return atualizarTelaPresenca(opts);
+if (t === "eventos") {
+state.atualizandoTela = true;
+mostrarSalvando(true, "Atualizando...");
+return carregarBase().then(function () { return carregarEventosDia(); }).then(function () {
+if (!opts.silencioso) toast("Lista atualizada.");
+}).catch(function (err) {
+if (!opts.silencioso) mostrarErro(err && err.message ? err.message : "Falha ao atualizar.");
+}).then(function () {
+mostrarSalvando(false);
+state.atualizandoTela = false;
 });
+}
+if (t === "relatorio" && state.eventoAtual) {
+state.atualizandoTela = true;
+mostrarSalvando(true, "Atualizando...");
+return carregarRelatorioEvento().then(function () {
+if (!opts.silencioso) toast("Relatório atualizado.");
+}).catch(function (err) {
+if (!opts.silencioso) mostrarErro(err && err.message ? err.message : "Falha ao atualizar.");
+}).then(function () {
+mostrarSalvando(false);
+state.atualizandoTela = false;
+});
+}
+if (t === "mensal") {
+state.atualizandoTela = true;
+mostrarSalvando(true, "Atualizando...");
+return carregarMensal().then(function () {
+if (!opts.silencioso) toast("Relatório atualizado.");
+}).catch(function (err) {
+if (!opts.silencioso) mostrarErro(err && err.message ? err.message : "Falha ao atualizar.");
+}).then(function () {
+mostrarSalvando(false);
+state.atualizandoTela = false;
+});
+}
+if (t === "pessoas") {
+state.atualizandoTela = true;
+mostrarSalvando(true, "Atualizando...");
+return carregarBase().then(function () {
+renderPessoas();
+if (!opts.silencioso) toast("Lista atualizada.");
+}).catch(function (err) {
+if (!opts.silencioso) mostrarErro(err && err.message ? err.message : "Falha ao atualizar.");
+}).then(function () {
+mostrarSalvando(false);
+state.atualizandoTela = false;
+});
+}
+return Promise.resolve();
 }
 function montarRelatorioDiaMock() {
 var pessoas = todasPessoas().map(function (p) {
@@ -1772,9 +1858,10 @@ carregarMensal();
 function carregarMensal() {
 state.mesRef = document.getElementById("inpMes").value || state.mesRef;
 var fallback = montarMensalMock();
-apiOuMock("relatorioMes", { mes: state.mesRef }, fallback).then(function (r) {
+return apiOuMock("relatorioMes", { mes: state.mesRef }, fallback).then(function (r) {
 state.relMes = r;
 renderMensal(r);
+return r;
 });
 }
 function renderMensalFiltrado() {
@@ -2020,6 +2107,80 @@ toast(st.acao === "reativar" ? "Pessoa reativada." : "Pessoa inativada.");
 }
 
 // ---------- EVENTOS / INICIALIZAÇÃO ----------
+function ligarAtualizacaoAutomatica() {
+var MIN_OCULTA_MS = 1200;
+document.addEventListener("visibilitychange", function () {
+if (document.visibilityState === "hidden") {
+state.ultimaOculta = Date.now();
+return;
+}
+if (document.visibilityState !== "visible") return;
+if (!state.ultimaOculta) return;
+if (Date.now() - state.ultimaOculta < MIN_OCULTA_MS) return;
+state.ultimaOculta = 0;
+atualizarTelaAtual({ silencioso: true });
+});
+window.addEventListener("pageshow", function (e) {
+if (e.persisted) atualizarTelaAtual({ silencioso: true });
+});
+var ptr = { ativo: false, y0: 0, puxou: 0, pronto: false, LIM: 72 };
+var ptrEl = document.getElementById("ptrIndicator");
+var ptrLab = document.getElementById("ptrLabel");
+var ptrSpin = document.getElementById("ptrSpinner");
+function ptrEsconder() {
+if (!ptrEl) return;
+ptrEl.classList.remove("show");
+ptrEl.hidden = true;
+if (ptrSpin) ptrSpin.hidden = true;
+}
+function ptrMostrar(texto, loading) {
+if (!ptrEl) return;
+ptrEl.hidden = false;
+ptrEl.classList.add("show");
+ptrLab.textContent = texto;
+if (ptrSpin) ptrSpin.hidden = !loading;
+}
+function ptrPodeIniciar(target) {
+if (!podeAtualizarTelaAuto()) return false;
+if (window.scrollY > 4) return false;
+if (target && target.closest && target.closest(".alpha-strip, .overlay-modal, .sheet, .filters .select, textarea, input, .row-edit")) return false;
+return true;
+}
+document.addEventListener("touchstart", function (e) {
+if (e.touches.length !== 1) return;
+if (!ptrPodeIniciar(e.target)) return;
+ptr.ativo = true;
+ptr.y0 = e.touches[0].clientY;
+ptr.puxou = 0;
+ptr.pronto = false;
+}, { passive: true });
+document.addEventListener("touchmove", function (e) {
+if (!ptr.ativo) return;
+if (window.scrollY > 4) { ptr.ativo = false; ptrEsconder(); return; }
+var dy = e.touches[0].clientY - ptr.y0;
+if (dy <= 0) { ptr.ativo = false; ptrEsconder(); return; }
+ptr.puxou = dy;
+if (dy > 12) e.preventDefault();
+ptr.pronto = dy >= ptr.LIM;
+ptrMostrar(ptr.pronto ? "Solte para atualizar" : "Puxe para atualizar", false);
+}, { passive: false });
+document.addEventListener("touchend", function () {
+if (!ptr.ativo) return;
+var disparar = ptr.pronto && ptr.puxou >= ptr.LIM;
+ptr.ativo = false;
+if (!disparar) { ptrEsconder(); return; }
+ptrMostrar("Atualizando…", true);
+atualizarTelaAtual({ silencioso: true }).then(function () {
+ptrEsconder();
+});
+ptr.puxou = 0;
+ptr.pronto = false;
+});
+document.addEventListener("touchcancel", function () {
+ptr.ativo = false;
+ptrEsconder();
+});
+}
 function bloquearZoom() {
 ["gesturestart", "gesturechange", "gestureend"].forEach(function (ev) {
 document.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false });
@@ -2152,6 +2313,7 @@ document.addEventListener("DOMContentLoaded", function () {
 bloquearZoom();
 criarManifest();
 ligarEventos();
+ligarAtualizacaoAutomatica();
 atualizarSubtipo();
 iniciarLogin();
 });
