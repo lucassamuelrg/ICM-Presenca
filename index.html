@@ -950,8 +950,6 @@ try { campo.setSelectionRange(fim, fim); } catch (err) {}
 }
 }
 function iniciarLogin() {
-mostrarTela("login");
-preencherCampoOperador();
 document.getElementById("formLogin").addEventListener("submit", function (e) {
 e.preventDefault();
 var campo = document.getElementById("inpOperador");
@@ -961,6 +959,14 @@ localStorage.setItem(CHAVE_OPERADOR, nome);
 state.operador = nome;
 entrarNoApp(true);
 });
+var salvo = (localStorage.getItem(CHAVE_OPERADOR) || "").trim();
+if (salvo) {
+state.operador = salvo;
+entrarNoApp(false);
+return;
+}
+mostrarTela("login");
+preencherCampoOperador();
 }
 function entrarNoApp(comToast) {
 document.getElementById("eventosOperador").textContent = "Operador: " + state.operador;
