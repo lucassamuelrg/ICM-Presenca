@@ -9,9 +9,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Presença ICM">
-<!-- ÍCONES: mantenha icon-180.png e icon-192.png na mesma pasta deste arquivo -->
+<!-- ÍCONES: icon-180.png no atalho do iPhone; icon-192.png e icon-512.png no atalho do Android -->
 <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
 <style>
 /* Skip artifact shell — fixed styles served beside every artifact. */
 :root {
@@ -2043,9 +2044,11 @@ ultimo = agora;
 
 /* Manifest corrigido: icons preenchido, data: URL em vez de blob:, caminhos relativos */
 function criarManifest() {
+if (document.querySelector('link[rel="manifest"]')) return;
+var base = window.location.href;
 var icons = ICONE_URL ? [
-{ src: ICONE_URL, sizes: "192x192", type: "image/png", purpose: "any" },
-{ src: ICONE_URL, sizes: "512x512", type: "image/png", purpose: "maskable" }
+{ src: new URL("./icon-192.png", base).href, sizes: "192x192", type: "image/png", purpose: "any" },
+{ src: new URL("./icon-512.png", base).href, sizes: "512x512", type: "image/png", purpose: "any" }
 ] : [];
 var manifest = {
 name: "Presença ICM Santa Efigênia",
