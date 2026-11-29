@@ -1725,12 +1725,11 @@ if (p.tipo === "visitante" && mudouVis && dados) {
 chain = fetch(URL_BASE, {
 method: "POST",
 headers: { "Content-Type": "text/plain;charset=utf-8" },
-body: JSON.stringify({
+body: JSON.stringify(Object.assign({
 acao: "editarVisitante",
 token: TOKEN,
-registradoPor: state.operador,
-visitante: dados
-})
+registradoPor: state.operador
+}, dados))
 }).then(function (r) { return r.json(); }).then(function (j) {
 if (!j || j.ok === false) throw new Error((j && j.erro) || "Erro ao atualizar visitante.");
 var lista = state.base.visitantes;

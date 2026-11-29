@@ -1133,7 +1133,10 @@ function salvarVisitantes(dados) {
 }
 
 function editarVisitante(dados) {
-  const id = String(dados.id || '');
+  if (dados.visitante && typeof dados.visitante === 'object') {
+    dados = Object.assign({}, dados, dados.visitante);
+  }
+  const id = String(dados.id || '').trim();
   const registradoPor = String(dados.registradoPor || '');
 
   if (!id) return { ok: false, erro: 'id é obrigatório' };
