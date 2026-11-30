@@ -1283,6 +1283,33 @@ function relatorioDia(dados) {
     if (p.status === 'Presente' && p.registradoPor) operadores[p.registradoPor] = true;
   });
 
+  const porId = {};
+  pessoas.forEach(function (p) { porId[p.id] = p; });
+
+  const experiencias = lerAba(ABA_EXPERIENCIAS)
+    .filter(function (x) { return String(x.EventoID) === eventoId; })
+    .map(function (x) {
+      const id = String(x.PessoaID);
+      const texto = String(x.Experiencia || '').trim();
+      const p = porId[id];
+      if (!texto || !p) return null;
+      return {
+        pessoaId: id,
+        nome: p.nome,
+        classe: p.classe,
+        grupo: p.grupo,
+        tipo: p.tipo,
+        presente: p.presente,
+        experiencia: texto,
+        registradoPor: String(x.RegistradoPor || ''),
+        timestamp: dataHoraISO(x.Timestamp)
+      };
+    })
+    .filter(function (x) { return !!x; })
+    .sort(function (a, b) {
+      return normalizar(a.nome).localeCompare(normalizar(b.nome), 'pt-BR');
+    });
+
   return Object.assign({
     ok: true,
     eventoId: eventoId,
@@ -1299,7 +1326,8 @@ function relatorioDia(dados) {
     totalPessoas: pessoas.length,
     porClasse: porClasse,
     porGrupo: porGrupo,
-    pessoas: pessoas
+    pessoas: pessoas,
+    experiencias: experiencias
   }, anexarVNIParaApi(vni));
 }
 

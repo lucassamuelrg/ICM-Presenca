@@ -156,6 +156,11 @@ width: 100%; border: 1px solid #d8cfcf; border-radius: 10px; padding: 11px 12px;
 background: #fff; color: #1f1a1a; min-height: 44px;
 }
 .textarea { min-height: 84px; resize: vertical; }
+.card-head-copy {
+display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 6px;
+}
+.card-head-copy .card-title { flex: 1; min-width: 0; }
+.card-head-copy .btn-ghost { flex: 0 0 auto; white-space: nowrap; }
 .input:focus, .select:focus, .textarea:focus { outline: 2px solid #f0a0a0; border-color: #AA1414; }
 .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .btn-red {
@@ -200,6 +205,26 @@ isolation: isolate; pointer-events: auto;
 position: static; top: auto; z-index: auto;
 }
 .filters .input, .filters .select { min-height: 40px; padding: 8px 10px; font-size: 16px; }
+.search-wrap { position: relative; width: 100%; }
+.search-wrap .input { padding-right: 42px; }
+.search-wrap input[type="search"]::-webkit-search-cancel-button,
+.search-wrap input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
+.search-clear {
+position: absolute; right: 2px; top: 50%; transform: translateY(-50%);
+width: 36px; height: 36px; border: 0; border-radius: 999px;
+background: transparent; color: #7a7272; font-size: 22px; line-height: 1;
+display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.search-clear:active { background: #f0eaea; color: #AA1414; }
+.date-nav { display: flex; align-items: stretch; gap: 8px; }
+.date-nav .input { flex: 1; min-width: 0; }
+.date-step {
+flex: 0 0 auto; width: 44px; min-height: 44px;
+border: 1px solid #d8cfcf; border-radius: 10px; background: #fff; color: #AA1414;
+font-size: 20px; font-weight: 700; cursor: pointer;
+display: inline-flex; align-items: center; justify-content: center; padding: 0;
+}
+.date-step:active { background: #faf5f5; }
 .filter-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 8px; position: relative; z-index: 2; }
 .filter-row > * { min-width: 0; }
 .filters .select {
@@ -383,7 +408,11 @@ input[type="date"]:focus, input[type="month"]:focus { outline: 2px solid #f0a0a0
 </div>
 <div id="eventosConteudo" hidden>
 <div class="card">
+<div class="date-nav">
+<button type="button" class="date-step" id="btnDataAnterior" aria-label="Dia anterior">&larr;</button>
 <input class="input" type="date" id="inpData" aria-label="Data dos eventos">
+<button type="button" class="date-step" id="btnDataProximo" aria-label="Próximo dia">&rarr;</button>
+</div>
 <p class="helper" id="dataSemana" style="margin:8px 0 0; color:#7a7272">—</p>
 </div>
 <div class="card">
@@ -434,7 +463,10 @@ input[type="date"]:focus, input[type="month"]:focus { outline: 2px solid #f0a0a0
 </div>
 </header>
 <div class="filters">
-<input class="input" id="filtroBusca" type="search" placeholder="Buscar por nome">
+<div class="search-wrap">
+<input class="input" id="filtroBusca" type="search" placeholder="Buscar por nome" autocomplete="off" enterkeyhint="search">
+<button type="button" class="search-clear" id="btnLimparBusca" aria-label="Limpar busca" hidden>&times;</button>
+</div>
 <div class="row-end" style="display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; margin-top:8px">
 <button class="btn-ghost small" id="btnVisitanteNI" type="button" style="color:#6b6262; border-color:#d8cfcf">Visitante não identificado<span class="vni-badge" id="vniBadge" hidden>0</span></button>
 <button class="btn-ghost small" id="btnNovoVisitante" type="button" style="color:#AA1414; border-color:#AA1414; background:#fff">+ Visitante</button>
@@ -503,6 +535,14 @@ input[type="date"]:focus, input[type="month"]:focus { outline: 2px solid #f0a0a0
 <div class="card">
 <h2 class="card-title">Resumo por grupo</h2>
 <table class="tbl"><thead><tr><th>Grupo</th><th class="num">Pessoas</th><th class="num">Presentes</th><th class="num">Ausentes</th><th class="num">%</th></tr></thead><tbody id="tblGrupo"></tbody></table>
+</div>
+<div class="card" id="relExperienciasCard">
+<div class="card-head-copy">
+<h2 class="card-title" id="tituloExperiencias">Experiências (0)</h2>
+<button type="button" class="btn-ghost small" id="btnCopiarExperiencias" hidden>Copiar texto</button>
+</div>
+<p class="card-sub">Toque em “Copiar texto” para colar no WhatsApp.</p>
+<div id="listaExperienciasRel"></div>
 </div>
 <div class="card">
 <h2 class="card-title" id="tituloPresentes">Presença por pessoa (0)</h2>
@@ -858,6 +898,7 @@ pessoaEditando: null,
 pessoaInativando: null,
 mesRef: mesAtualISO(),
 relEvento: null,
+relTextoExperiencias: "",
 mesVinculo: "todos",
 presencaEditando: null,
 visitantesNI: {},
@@ -887,6 +928,12 @@ return dias[d.getDay()] + ", " + p[2] + "/" + p[1] + "/" + p[0];
 function dataBR(iso) {
 var p = iso.split("-");
 return p[2] + "/" + p[1] + "/" + p[0];
+}
+function somaDiasISO(iso, dias) {
+var p = iso.split("-");
+var d = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+d.setDate(d.getDate() + dias);
+return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
 }
 function classeNome(c) { return CLASSES[c] || c || "—"; }
 function normaliza(s) {
@@ -1109,12 +1156,20 @@ var partes = extenso.split(", ");
 document.getElementById("dataSemana").textContent = partes[0];
 document.getElementById("inpData").value = state.data;
 }
+function definirDataEventos(iso) {
+if (!iso) return;
+state.data = iso;
+atualizarDataTela();
+carregarEventosDia();
+}
+function mudarDiaEventos(delta) {
+if (!state.data) state.data = hojeISO();
+definirDataEventos(somaDiasISO(state.data, delta));
+}
 function alterarData(e) {
 var novo = e.target.value;
 if (!novo) return;
-state.data = novo;
-atualizarDataTela();
-carregarEventosDia();
+definirDataEventos(novo);
 }
 function renderRelatorioEventoFiltrado() {
 if (state.relEvento) renderRelatorioEvento(state.relEvento);
@@ -1178,6 +1233,7 @@ document.getElementById("presTitulo").textContent = evento.nomeExibicao;
 document.getElementById("presSub").textContent = dataBR(evento.data) + " · " + evento.tipo;
 state.filtros = { busca: "", vinculo: "todos", grupo: "todos", classe: "todas", letra: "todos" };
 document.getElementById("filtroBusca").value = "";
+atualizarBtnLimparBusca();
 document.getElementById("filtroVinculo").value = "todos";
 document.getElementById("filtroGrupo").value = "todos";
 document.getElementById("filtroClasse").value = "todas";
@@ -1539,6 +1595,7 @@ b.addEventListener("click", function () {
 state.filtros.letra = b.getAttribute("data-letra");
 renderAlfabeto();
 renderLista();
+rolarPresencaAoTopo();
 var ativoEl = strip.querySelector(".chip.active");
 if (ativoEl && ativoEl.scrollIntoView) ativoEl.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
 });
@@ -1587,12 +1644,32 @@ abrirEditarPresenca(btn.getAttribute("data-editar-presenca"));
 });
 });
 }
+function atualizarBtnLimparBusca() {
+var inp = document.getElementById("filtroBusca");
+var btn = document.getElementById("btnLimparBusca");
+if (!inp || !btn) return;
+btn.hidden = !String(inp.value || "").trim();
+}
+function limparBuscaPresenca() {
+var inp = document.getElementById("filtroBusca");
+if (!inp) return;
+inp.value = "";
+atualizarBtnLimparBusca();
+atualizarFiltrosPresenca();
+try { inp.focus(); } catch (err) {}
+}
+function rolarPresencaAoTopo() {
+if (state.telaAtual !== "presenca") return;
+window.scrollTo(0, 0);
+}
 function atualizarFiltrosPresenca() {
 state.filtros.busca = document.getElementById("filtroBusca").value;
 state.filtros.vinculo = document.getElementById("filtroVinculo").value;
 state.filtros.grupo = document.getElementById("filtroGrupo").value;
 state.filtros.classe = document.getElementById("filtroClasse").value;
+atualizarBtnLimparBusca();
 renderLista();
+rolarPresencaAoTopo();
 }
 function mostrarSalvando(on, texto) {
 document.getElementById("overlayTexto").textContent = texto || "Salvando...";
@@ -1631,6 +1708,11 @@ document.getElementById("vTelefone").value = "";
 document.getElementById("vConvidou").value = "";
 document.getElementById("vExperiencia").value = "";
 document.getElementById("vErro").textContent = "";
+var btnSalvar = document.getElementById("btnSalvarVisitante");
+if (btnSalvar) {
+btnSalvar.disabled = false;
+btnSalvar.textContent = "Salvar visitante";
+}
 document.getElementById("modalVisitante").classList.add("open");
 setTimeout(function () { document.getElementById("vNome").focus(); }, 50);
 }
@@ -1831,11 +1913,13 @@ renderAlfabeto();
 renderLista();
 if (alvo) destacarLinha(alvo);
 toast("Visitante cadastrado e marcado como presente.");
-}).finally(function () { mostrarSalvando(false); });
+});
 }).catch(function (err) {
 erro.textContent = err.message || "Falha ao salvar.";
+}).finally(function () {
 btn.disabled = false;
 btn.textContent = "Salvar visitante";
+mostrarSalvando(false);
 });
 }
 function destacarLinha(id) {
@@ -1981,6 +2065,8 @@ if (!state.eventoAtual) return Promise.resolve();
 var evId = state.eventoAtual.eventoId;
 var fallback = montarRelatorioDiaMock();
 return apiOuMock("relatorioDia", { eventoId: evId }, fallback).then(function (r) {
+return completarExperienciasRelatorio(r, evId);
+}).then(function (r) {
 state.relEvento = r;
 renderRelatorioEvento(r);
 return r;
@@ -2064,12 +2150,15 @@ return { id: p.id, nome: p.nome, grupo: p.grupo, classe: p.classe, tipo: p.tipo,
 var presentes = pessoas.filter(function (p) { return p.presente; });
 var vniMap = cloneMapaVNI(state.visitantesNI);
 var vni = totalVisitantesNI(vniMap);
+var evId = state.eventoAtual ? state.eventoAtual.eventoId : "";
 return {
+eventoId: evId,
 totalPresentes: presentes.length + vni,
 totalPessoas: pessoas.length,
 pessoas: pessoas,
 visitantesNaoIdentificados: vni,
-visitantesNaoIdentificadosPorClasse: vniMap
+visitantesNaoIdentificadosPorClasse: vniMap,
+experiencias: experienciasDoEventoLocal(evId)
 };
 }
 function renderRelatorioEvento(r) {
@@ -2144,6 +2233,141 @@ document.getElementById("tituloPresentes").textContent = "Presença por pessoa (
 document.getElementById("tituloAusentes").textContent = "Ausentes (" + ausentes.length + ")";
 document.getElementById("listaPresentesRel").innerHTML = listaPessoasRel(sortNome(presentes), "Nenhum presente no recorte.", true);
 document.getElementById("listaAusentesRel").innerHTML = listaPessoasRel(sortNome(ausentes), "Nenhum ausente no recorte.", false);
+var exps = filtrarExperienciasRel(r, f);
+document.getElementById("tituloExperiencias").textContent = "Experiências (" + exps.length + ")";
+document.getElementById("listaExperienciasRel").innerHTML = listaExperienciasRelHtml(exps);
+var btnExp = document.getElementById("btnCopiarExperiencias");
+state.relTextoExperiencias = exps.length ? textoExperienciasWhatsApp(exps, r) : "";
+btnExp.hidden = !exps.length;
+}
+function montarExperienciasRelatorio(expsRaw, pessoas) {
+var porId = {};
+(pessoas || []).forEach(function (p) { porId[p.id] = p; });
+var out = [];
+(expsRaw || []).forEach(function (x) {
+var id = String(x.pessoaId || "");
+var txt = String(x.experiencia || "").trim();
+var p = porId[id];
+if (!txt || !p) return;
+out.push({
+pessoaId: id,
+nome: p.nome,
+classe: p.classe,
+grupo: p.grupo,
+tipo: p.tipo,
+presente: !!p.presente,
+experiencia: txt,
+registradoPor: x.registradoPor || "",
+timestamp: x.timestamp || ""
+});
+});
+return sortNome(out);
+}
+function completarExperienciasRelatorio(r, evId) {
+r = r || {};
+if (Array.isArray(r.experiencias)) return Promise.resolve(r);
+if (!evId) return Promise.resolve(r);
+return api("presencas", { eventoId: evId }).then(function (p) {
+r.experiencias = montarExperienciasRelatorio(p.experiencias, r.pessoas);
+return r;
+}).catch(function () {
+r.experiencias = r.experiencias || experienciasDoEventoLocal(evId);
+return r;
+});
+}
+function experienciasDoEventoLocal(evId) {
+if (!evId || !state.eventoAtual || state.eventoAtual.eventoId !== evId) return [];
+var out = [];
+todasPessoas().forEach(function (p) {
+var txt = (state.experiencias[p.id] || "").trim();
+if (!txt) return;
+out.push({
+pessoaId: p.id,
+nome: p.nome,
+classe: p.classe,
+grupo: p.grupo,
+tipo: p.tipo,
+presente: !!state.marcados[p.id],
+experiencia: txt
+});
+});
+return sortNome(out);
+}
+function filtrarExperienciasRel(r, f) {
+var lista = (r && r.experiencias && r.experiencias.length)
+? r.experiencias.slice()
+: experienciasDoEventoLocal(r && r.eventoId);
+return lista.filter(function (e) {
+if (!e.presente) return false;
+if (f.grupo !== "todos" && normGrupo(e.grupo) !== normGrupo(f.grupo)) return false;
+if (f.vinculo !== "todos" && normVinculo(e.tipo) !== normVinculo(f.vinculo)) return false;
+return !!String(e.experiencia || "").trim();
+});
+}
+function rotuloTipoPessoaRel(tipo) {
+var t = normVinculo(tipo);
+if (t === "MEMBRO") return "Membro";
+if (t === "VISITANTE") return "Visitante";
+return "Outro";
+}
+function metaEventoRelatorio(r) {
+var ev = (r && r.evento) ? r.evento : state.eventoAtual;
+if (!ev) {
+return {
+titulo: document.getElementById("relTitulo").textContent || "Evento",
+data: "",
+tipo: ""
+};
+}
+return {
+titulo: ev.nomeExibicao || document.getElementById("relTitulo").textContent || "Evento",
+data: ev.data ? dataBR(ev.data) : "",
+tipo: ev.tipo || ""
+};
+}
+function textoExperienciasWhatsApp(lista, r) {
+var meta = metaEventoRelatorio(r);
+var linhas = ["*Experiências na reunião*", meta.titulo];
+if (meta.data) linhas.push(meta.data + (meta.tipo ? " · " + meta.tipo : ""));
+linhas.push("");
+if (!lista.length) return linhas.join("\n") + "Nenhuma experiência registrada.";
+lista.forEach(function (e, i) {
+var rotulo = rotuloTipoPessoaRel(e.tipo) + " · " + classeNome(e.classe) + " · " + rotuloGrupo(normGrupo(e.grupo));
+linhas.push((i + 1) + ") *" + String(e.nome || "").trim() + "* (" + rotulo + ")");
+linhas.push(String(e.experiencia || "").trim());
+linhas.push("");
+});
+return linhas.join("\n").replace(/\n+$/, "");
+}
+function listaExperienciasRelHtml(arr) {
+if (!arr.length) return '<div class="empty">Nenhuma experiência registrada neste recorte.</div>';
+return arr.map(function (e) {
+var rotulo = rotuloTipoPessoaRel(e.tipo) + " · " + classeNome(e.classe) + " · " + rotuloGrupo(normGrupo(e.grupo));
+return '<div class="person-card"><div class="info"><div class="person-name">' + escapeHtml(e.nome) + '</div>' +
+'<div class="person-meta">' + escapeHtml(rotulo) + '</div>' +
+'<p class="helper" style="margin:8px 0 0; font-size:14px; color:#1f1a1a; white-space:pre-wrap">' + escapeHtml(e.experiencia) + '</p></div></div>';
+}).join("");
+}
+function copiarParaClipboard(texto) {
+if (!texto) return Promise.resolve();
+if (navigator.clipboard && navigator.clipboard.writeText) {
+return navigator.clipboard.writeText(texto).then(function () { toast("Texto copiado para a área de transferência."); });
+}
+var aux = document.createElement("textarea");
+aux.value = texto;
+aux.setAttribute("readonly", "");
+aux.style.position = "fixed";
+aux.style.left = "-9999px";
+document.body.appendChild(aux);
+aux.select();
+try {
+document.execCommand("copy");
+toast("Texto copiado para a área de transferência.");
+} catch (err) {
+toast("Selecione o texto abaixo e copie manualmente.");
+}
+document.body.removeChild(aux);
+return Promise.resolve();
 }
 function sortNome(arr) {
 return arr.slice().sort(function (a, b) { return normaliza(a.nome).localeCompare(normaliza(b.nome), "pt-BR"); });
@@ -2309,6 +2533,8 @@ document.getElementById("relData").textContent = dataBR(ev.data) + " · " + ev.t
 document.getElementById("relGrupo").value = "todos";
 document.getElementById("relVinculo").value = "todos";
 apiOuMock("relatorioDia", { eventoId: ev.eventoId }, montarRelatorioDiaMock()).then(function (r) {
+return completarExperienciasRelatorio(r, ev.eventoId);
+}).then(function (r) {
 state.relEvento = r;
 renderRelatorioEvento(r);
 });
@@ -2614,6 +2840,8 @@ preencherCampoOperador();
 });
 document.getElementById("btnRelatorios").addEventListener("click", abrirMensal);
 document.getElementById("inpData").addEventListener("change", alterarData);
+document.getElementById("btnDataAnterior").addEventListener("click", function () { mudarDiaEventos(-1); });
+document.getElementById("btnDataProximo").addEventListener("click", function () { mudarDiaEventos(1); });
 document.getElementById("btnGerenciarPessoas").addEventListener("click", abrirPessoas);
 document.getElementById("btnTentarNovamente").addEventListener("click", carregarEventosDia);
 document.querySelectorAll("[data-back]").forEach(function (b) {
@@ -2623,6 +2851,7 @@ b.addEventListener("click", function () { voltar(b.getAttribute("data-back")); }
 var el = document.getElementById(id);
 el.addEventListener(id === "filtroBusca" ? "input" : "change", atualizarFiltrosPresenca);
 });
+document.getElementById("btnLimparBusca").addEventListener("click", limparBuscaPresenca);
 document.getElementById("btnSalvarPresenca").addEventListener("click", salvarPresenca);
 document.getElementById("btnNovoVisitante").addEventListener("click", abrirModalVisitante);
 document.getElementById("btnVisitanteNI").addEventListener("click", abrirModalVisitantesNI);
@@ -2647,6 +2876,11 @@ document.getElementById("modalEditarPresenca").addEventListener("click", functio
 if (e.target === this) fecharEditarPresenca();
 });
 document.getElementById("btnRelatorioEvento").addEventListener("click", abrirRelatorioEvento);
+document.getElementById("btnCopiarExperiencias").addEventListener("click", function () {
+var t = state.relTextoExperiencias || "";
+if (!t) { toast("Não há texto para copiar."); return; }
+copiarParaClipboard(t);
+});
 document.getElementById("inpMes").addEventListener("change", carregarMensal);
 ["mGrupo", "mVinculo"].forEach(function (id) {
 document.getElementById(id).addEventListener("change", function () {
