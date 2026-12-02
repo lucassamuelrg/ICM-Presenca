@@ -225,6 +225,26 @@ font-size: 20px; font-weight: 700; cursor: pointer;
 display: inline-flex; align-items: center; justify-content: center; padding: 0;
 }
 .date-step:active { background: #faf5f5; }
+.filter-clear-row {
+display: flex; justify-content: flex-end; margin-top: 6px;
+position: relative; z-index: 5; pointer-events: auto;
+}
+.presenca-toolbar {
+display: flex; align-items: center; justify-content: space-between; gap: 8px;
+margin-bottom: 8px; flex-wrap: wrap; position: relative; z-index: 5;
+}
+.presenca-toolbar .presenca-acoes {
+display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start;
+flex: 1; min-width: 0;
+}
+.presenca-toolbar .btn-limpar-filtros { flex-shrink: 0; margin: 0; }
+.btn-limpar-filtros {
+border: 1px solid #d8cfcf; background: #fff; color: #6b6262;
+font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 999px;
+cursor: pointer; min-height: 32px; width: auto;
+}
+.btn-limpar-filtros:not(:disabled):active { background: #faf5f5; color: #AA1414; border-color: #c9bcbc; }
+.btn-limpar-filtros:disabled { opacity: 0.45; cursor: default; }
 .filter-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 8px; position: relative; z-index: 2; }
 .filter-row > * { min-width: 0; }
 .filters .select {
@@ -463,13 +483,16 @@ input[type="date"]:focus, input[type="month"]:focus { outline: 2px solid #f0a0a0
 </div>
 </header>
 <div class="filters">
+<div class="presenca-toolbar">
+<div class="presenca-acoes">
+<button class="btn-ghost small" id="btnVisitanteNI" type="button" style="color:#6b6262; border-color:#d8cfcf">Visitante não identificado<span class="vni-badge" id="vniBadge" hidden>0</span></button>
+<button class="btn-ghost small" id="btnNovoVisitante" type="button" style="color:#AA1414; border-color:#AA1414; background:#fff">+ Visitante</button>
+</div>
+<button type="button" class="btn-limpar-filtros" id="btnLimparFiltrosPresenca" disabled>Limpar filtros</button>
+</div>
 <div class="search-wrap">
 <input class="input" id="filtroBusca" type="search" placeholder="Buscar por nome" autocomplete="off" enterkeyhint="search">
 <button type="button" class="search-clear" id="btnLimparBusca" aria-label="Limpar busca" hidden>&times;</button>
-</div>
-<div class="row-end" style="display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; margin-top:8px">
-<button class="btn-ghost small" id="btnVisitanteNI" type="button" style="color:#6b6262; border-color:#d8cfcf">Visitante não identificado<span class="vni-badge" id="vniBadge" hidden>0</span></button>
-<button class="btn-ghost small" id="btnNovoVisitante" type="button" style="color:#AA1414; border-color:#AA1414; background:#fff">+ Visitante</button>
 </div>
 <div class="filter-row">
 <select class="select" id="filtroVinculo" aria-label="Vínculo">
@@ -501,7 +524,9 @@ input[type="date"]:focus, input[type="month"]:focus { outline: 2px solid #f0a0a0
 </header>
 <div class="content">
 <div class="card">
-<p class="helper" id="relOperador" style="margin:0 0 10px">Operador: Não informado</p>
+<div class="filter-clear-row" style="margin-bottom:10px">
+<button type="button" class="btn-limpar-filtros" id="btnLimparFiltrosRelatorio" disabled>Limpar filtros</button>
+</div>
 <div class="row-2">
 <select class="select" id="relGrupo" aria-label="Grupo">
 <option value="todos">Todos os grupos</option>
@@ -569,7 +594,10 @@ input[type="date"]:focus, input[type="month"]:focus { outline: 2px solid #f0a0a0
 <div class="content">
 <div class="card">
 <input class="input" type="month" id="inpMes" aria-label="Mês de referência">
-<div class="row-2" style="margin-top:10px">
+<div class="filter-clear-row" style="margin-top:10px; margin-bottom:10px">
+<button type="button" class="btn-limpar-filtros" id="btnLimparFiltrosMensal" disabled>Limpar filtros</button>
+</div>
+<div class="row-2">
 <select class="select" id="mGrupo" aria-label="Grupo">
 <option value="todos">Todos os grupos</option>
 <option value="Grupo A">Grupo A</option>
@@ -621,6 +649,9 @@ input[type="date"]:focus, input[type="month"]:focus { outline: 2px solid #f0a0a0
 <div class="tabs-row" role="tablist">
 <button class="tab active" data-vinculo="membro" role="tab">Membros</button>
 <button class="tab" data-vinculo="visitante" role="tab">Visitantes</button>
+</div>
+<div class="filter-clear-row" style="margin-bottom:8px">
+<button type="button" class="btn-limpar-filtros" id="btnLimparFiltrosPessoas" disabled>Limpar filtros</button>
 </div>
 <div class="btn-row" style="margin-bottom:12px">
 <input class="input" id="buscaPessoas" type="search" placeholder="Buscar por nome" style="flex:1.6">
@@ -891,6 +922,8 @@ originais: {},
 experiencias: {},
 experienciasOriginais: {},
 filtros: { busca: "", vinculo: "todos", grupo: "todos", classe: "todas", letra: "todos" },
+mesFiltros: { grupo: "todos", vinculo: "todos" },
+relFiltros: { grupo: "todos", vinculo: "todos" },
 telaAtual: "login",
 pilha: [],
 vinculoPessoas: "membro",
@@ -1238,6 +1271,7 @@ document.getElementById("filtroVinculo").value = "todos";
 document.getElementById("filtroGrupo").value = "todos";
 document.getElementById("filtroClasse").value = "todas";
 renderAlfabeto();
+atualizarBtnLimparFiltrosPresenca();
 carregarPresencas();
 }
 function atualizarTelaPresenca(opts) {
@@ -1595,6 +1629,7 @@ b.addEventListener("click", function () {
 state.filtros.letra = b.getAttribute("data-letra");
 renderAlfabeto();
 renderLista();
+atualizarBtnLimparFiltrosPresenca();
 rolarPresencaAoTopo();
 var ativoEl = strip.querySelector(".chip.active");
 if (ativoEl && ativoEl.scrollIntoView) ativoEl.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
@@ -1662,12 +1697,115 @@ function rolarPresencaAoTopo() {
 if (state.telaAtual !== "presenca") return;
 window.scrollTo(0, 0);
 }
+var FILTROS_PRESENCA_PADRAO = { busca: "", vinculo: "todos", grupo: "todos", classe: "todas", letra: "todos" };
+var FILTROS_GRUPO_VINCULO_PADRAO = { grupo: "todos", vinculo: "todos" };
+function letraFiltroPresencaNoDom() {
+var chip = document.querySelector("#alphaStrip .chip.active");
+if (chip) return chip.getAttribute("data-letra") || "todos";
+return state.filtros.letra || "todos";
+}
+function sincronizarFiltrosPresencaDoDom() {
+var busca = document.getElementById("filtroBusca");
+var vinc = document.getElementById("filtroVinculo");
+var grupo = document.getElementById("filtroGrupo");
+var classe = document.getElementById("filtroClasse");
+if (!busca || !vinc || !grupo || !classe) return;
+state.filtros.busca = busca.value;
+state.filtros.vinculo = vinc.value;
+state.filtros.grupo = grupo.value;
+state.filtros.classe = classe.value;
+state.filtros.letra = letraFiltroPresencaNoDom();
+}
+function filtrosPresencaAtivos() {
+sincronizarFiltrosPresencaDoDom();
+var f = state.filtros;
+return !!String(f.busca || "").trim()
+|| f.vinculo !== "todos"
+|| f.grupo !== "todos"
+|| f.classe !== "todas"
+|| f.letra !== "todos";
+}
+function atualizarBtnLimparFiltrosPresenca() {
+var btn = document.getElementById("btnLimparFiltrosPresenca");
+if (btn) btn.disabled = !filtrosPresencaAtivos();
+}
+function limparFiltrosPresenca() {
+sincronizarFiltrosPresencaDoDom();
+state.filtros = JSON.parse(JSON.stringify(FILTROS_PRESENCA_PADRAO));
+document.getElementById("filtroBusca").value = "";
+document.getElementById("filtroVinculo").value = "todos";
+document.getElementById("filtroGrupo").value = "todos";
+document.getElementById("filtroClasse").value = "todas";
+atualizarBtnLimparBusca();
+renderAlfabeto();
+atualizarFiltrosPresenca();
+}
+function sincronizarFiltrosRelatorioDoDom() {
+var g = document.getElementById("relGrupo");
+var v = document.getElementById("relVinculo");
+if (!g || !v) return;
+if (!state.relFiltros) state.relFiltros = JSON.parse(JSON.stringify(FILTROS_GRUPO_VINCULO_PADRAO));
+state.relFiltros.grupo = g.value;
+state.relFiltros.vinculo = v.value;
+}
+function filtrosRelatorioAtivos() {
+sincronizarFiltrosRelatorioDoDom();
+var f = state.relFiltros || FILTROS_GRUPO_VINCULO_PADRAO;
+return f.grupo !== "todos" || f.vinculo !== "todos";
+}
+function atualizarBtnLimparFiltrosRelatorio() {
+var btn = document.getElementById("btnLimparFiltrosRelatorio");
+if (btn) btn.disabled = !filtrosRelatorioAtivos();
+}
+function limparFiltrosRelatorio() {
+sincronizarFiltrosRelatorioDoDom();
+state.relFiltros = JSON.parse(JSON.stringify(FILTROS_GRUPO_VINCULO_PADRAO));
+document.getElementById("relGrupo").value = "todos";
+document.getElementById("relVinculo").value = "todos";
+renderRelatorioEvento(state.relEvento || montarRelatorioDiaMock());
+}
+function sincronizarFiltrosMensalDoDom() {
+var g = document.getElementById("mGrupo");
+var v = document.getElementById("mVinculo");
+if (!g || !v) return;
+if (!state.mesFiltros) state.mesFiltros = JSON.parse(JSON.stringify(FILTROS_GRUPO_VINCULO_PADRAO));
+state.mesFiltros.grupo = g.value;
+state.mesFiltros.vinculo = v.value;
+}
+function filtrosMensalAtivos() {
+sincronizarFiltrosMensalDoDom();
+var f = state.mesFiltros || FILTROS_GRUPO_VINCULO_PADRAO;
+return f.grupo !== "todos" || f.vinculo !== "todos";
+}
+function atualizarBtnLimparFiltrosMensal() {
+var btn = document.getElementById("btnLimparFiltrosMensal");
+if (btn) btn.disabled = !filtrosMensalAtivos();
+}
+function limparFiltrosMensal() {
+sincronizarFiltrosMensalDoDom();
+state.mesFiltros = JSON.parse(JSON.stringify(FILTROS_GRUPO_VINCULO_PADRAO));
+document.getElementById("mGrupo").value = "todos";
+document.getElementById("mVinculo").value = "todos";
+renderMensalFiltrado();
+}
+function filtrosPessoasAtivos() {
+return !!String(document.getElementById("buscaPessoas").value || "").trim();
+}
+function atualizarBtnLimparFiltrosPessoas() {
+var btn = document.getElementById("btnLimparFiltrosPessoas");
+if (btn) btn.disabled = !filtrosPessoasAtivos();
+}
+function limparFiltrosPessoas() {
+document.getElementById("buscaPessoas").value = "";
+renderPessoas();
+}
 function atualizarFiltrosPresenca() {
 state.filtros.busca = document.getElementById("filtroBusca").value;
 state.filtros.vinculo = document.getElementById("filtroVinculo").value;
 state.filtros.grupo = document.getElementById("filtroGrupo").value;
 state.filtros.classe = document.getElementById("filtroClasse").value;
 atualizarBtnLimparBusca();
+atualizarBtnLimparFiltrosPresenca();
 renderLista();
 rolarPresencaAoTopo();
 }
@@ -2227,8 +2365,6 @@ var visTotal = v + ni;
 var lbl = c === CLASSE_VNI_LEGADO ? rotuloClasseVNI(c) : classeNome(c);
 return '<tr><td>' + escapeHtml(lbl) + '</td><td class="num">' + m + '</td><td class="num">' + visTotal + '</td><td class="num">' + (m + visTotal) + '</td></tr>';
 }).join("") || '<tr><td colspan="4" class="empty">Sem pessoas no recorte.</td></tr>';
-var operadores = uniq(presentes.map(function (p) { return p.registradoPor; }).filter(Boolean));
-document.getElementById("relOperador").textContent = "Operador: " + (operadores.length ? operadores.join(", ") : "Não informado");
 document.getElementById("tituloPresentes").textContent = "Presença por pessoa (" + presentes.length + ")";
 document.getElementById("tituloAusentes").textContent = "Ausentes (" + ausentes.length + ")";
 document.getElementById("listaPresentesRel").innerHTML = listaPessoasRel(sortNome(presentes), "Nenhum presente no recorte.", true);
@@ -2239,6 +2375,7 @@ document.getElementById("listaExperienciasRel").innerHTML = listaExperienciasRel
 var btnExp = document.getElementById("btnCopiarExperiencias");
 state.relTextoExperiencias = exps.length ? textoExperienciasWhatsApp(exps, r) : "";
 btnExp.hidden = !exps.length;
+atualizarBtnLimparFiltrosRelatorio();
 }
 function montarExperienciasRelatorio(expsRaw, pessoas) {
 var porId = {};
@@ -2389,6 +2526,7 @@ irPara("mensal");
 document.getElementById("inpMes").value = state.mesRef;
 document.getElementById("mGrupo").value = "todos";
 document.getElementById("mVinculo").value = "todos";
+atualizarBtnLimparFiltrosMensal();
 carregarMensal();
 }
 function vniQuantidadeRespostaPresencas(p, eventoId) {
@@ -2523,6 +2661,7 @@ var fa = sub.reduce(function (s, p) { return s + faltas(p); }, 0);
 var pc = (total && sub.length) ? Math.round(pr / (total * sub.length) * 100) : 0;
 return '<tr><td>' + escapeHtml(rotuloGrupo(g)) + '</td><td class="num">' + sub.length + '</td><td class="num">' + pr + '</td><td class="num">' + fa + '</td><td class="num">' + pc + '%</td></tr>';
 }).join("") || '<tr><td colspan="5" class="empty">Sem pessoas no recorte.</td></tr>';
+atualizarBtnLimparFiltrosMensal();
 }
 function abrirRelatorioDeEvento(ev) {
 state.eventoAtual = ev;
@@ -2532,6 +2671,7 @@ document.getElementById("relTitulo").textContent = ev.nomeExibicao;
 document.getElementById("relData").textContent = dataBR(ev.data) + " · " + ev.tipo;
 document.getElementById("relGrupo").value = "todos";
 document.getElementById("relVinculo").value = "todos";
+atualizarBtnLimparFiltrosRelatorio();
 apiOuMock("relatorioDia", { eventoId: ev.eventoId }, montarRelatorioDiaMock()).then(function (r) {
 return completarExperienciasRelatorio(r, ev.eventoId);
 }).then(function (r) {
@@ -2576,6 +2716,7 @@ var p = lista.find(function (x) { return x.id === b.getAttribute("data-reativar"
 abrirInativar(p, "reativar");
 });
 });
+atualizarBtnLimparFiltrosPessoas();
 }
 function cardPessoa(p) {
 var meta = [classeNome(p.classe), p.grupo];
@@ -2735,7 +2876,7 @@ function ptrPodeIniciar(target) {
 if (!podeAtualizarTelaAuto()) return false;
 if (!scrollNoTopo()) return false;
 if (target && target.closest) {
-if (target.closest(".overlay-modal.open, .sheet, .alpha-strip, .footer-bar")) return false;
+if (target.closest(".overlay-modal.open, .sheet, .alpha-strip, .footer-bar, .btn-limpar-filtros, .filter-clear-row, .presenca-toolbar, .search-clear")) return false;
 var tag = (target.tagName || "").toUpperCase();
 if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || tag === "OPTION") return false;
 if (target.closest(".row-edit")) return false;
@@ -2850,8 +2991,19 @@ b.addEventListener("click", function () { voltar(b.getAttribute("data-back")); }
 ["filtroBusca", "filtroVinculo", "filtroGrupo", "filtroClasse"].forEach(function (id) {
 var el = document.getElementById(id);
 el.addEventListener(id === "filtroBusca" ? "input" : "change", atualizarFiltrosPresenca);
+if (id !== "filtroBusca") {
+el.addEventListener("input", atualizarFiltrosPresenca);
+el.addEventListener("blur", atualizarBtnLimparFiltrosPresenca);
+}
 });
 document.getElementById("btnLimparBusca").addEventListener("click", limparBuscaPresenca);
+document.getElementById("btnLimparFiltrosPresenca").addEventListener("click", function (e) {
+e.preventDefault();
+limparFiltrosPresenca();
+});
+document.getElementById("btnLimparFiltrosRelatorio").addEventListener("click", limparFiltrosRelatorio);
+document.getElementById("btnLimparFiltrosMensal").addEventListener("click", limparFiltrosMensal);
+document.getElementById("btnLimparFiltrosPessoas").addEventListener("click", limparFiltrosPessoas);
 document.getElementById("btnSalvarPresenca").addEventListener("click", salvarPresenca);
 document.getElementById("btnNovoVisitante").addEventListener("click", abrirModalVisitante);
 document.getElementById("btnVisitanteNI").addEventListener("click", abrirModalVisitantesNI);
